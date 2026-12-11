@@ -1,0 +1,28 @@
+{
+  "backend": "rxinfer",
+  "executor_version": "0.1.0",
+  "expected_posterior": [
+    0.6666666666666666,
+    0.3333333333333333
+  ],
+  "manifest_sha256": "sha256:adb4de7d9bd57c2e414c9a353fc065b1c9eb1a2167f5ad0ae565bb94907465ff",
+  "max_abs_error": 1.1102230246251565e-16,
+  "observation": 0,
+  "operation": "categorical-state-update",
+  "output_sha256": "sha256:f5276af47dbdb0da79fd4a304916f9152a5a9ec08e66f5394effb6b891b9785a",
+  "posterior": [
+    0.6666666666666667,
+    0.33333333333333337
+  ],
+  "project_sha256": "sha256:e0880612f2c90bc330906b362a40d8c9c30ea3c28b2d3e066d1f6057471f641c",
+  "record_sha256": "sha256:3da12310e31c297e9ee445cf5e11cbd56e1995dd777426755208fe1ab244ebae",
+  "runtime": {
+    "RxInfer": "6.1.0",
+    "julia": "1.13.2"
+  },
+  "schema": "gnn-execution-receipt/v1",
+  "source_sha256": "sha256:fdec33353bbd13155cc57f3f534364fced259cba40d69258ca6759da6a4762d3",
+  "status": "passed",
+  "tolerance": 1e-08,
+  "worker_sha256": "sha256:29386da75cc4b9bbae822a80e3a35327ab0e383a80c4d4e24b5e2cad04ce46a4"
+}

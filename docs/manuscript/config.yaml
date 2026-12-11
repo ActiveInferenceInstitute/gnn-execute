@@ -3,4 +3,9 @@ author: "Active Inference Institute"
 evidence:
   - evidence/pymdp-two-state-bistable.json
   - evidence/pymdp-simple-mdp.json
+  - evidence/pymdp-asymmetric-observation.json
   - evidence/pymdp-factorized-posterior.json
+  - evidence/rxinfer-two-state-bistable.json
+  - evidence/rxinfer-simple-mdp.json
+  - evidence/rxinfer-asymmetric-observation.json
+  - evidence/rxinfer-factorized-posterior.json
