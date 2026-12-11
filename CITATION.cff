@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the software version and the source-bound execution receipt used in your analysis."
+title: "gnn-execute"
+version: "0.1.0"
+type: software
+authors:
+  - name: "Active Inference Institute"
+license: Apache-2.0
+abstract: "A model admission and native execution interface for qualifying categorical state inference from Generalized Notation Notation model records."

@@ -1,0 +1,6 @@
+title: "Verifying native categorical inference across Generalized Notation Notation model boundaries"
+author: "Active Inference Institute"
+evidence:
+  - evidence/pymdp-two-state-bistable.json
+  - evidence/pymdp-simple-mdp.json
+  - evidence/pymdp-factorized-posterior.json

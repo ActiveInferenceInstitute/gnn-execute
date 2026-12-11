@@ -1,0 +1,16 @@
+{
+  "backend": "pymdp",
+  "catalog_sha256": "sha256:fa3e018f0c22dcbd67b72f571d93eca128d3ed5896132a46dfd7cbc8a08bf8d9",
+  "core_revision": "ea5132424026d2d3659acff06abbc2eba990fb67",
+  "detail": "operation requires one state factor and one observation modality",
+  "executor_version": "0.1.0",
+  "model_id": "factorized_posterior",
+  "observation": 0,
+  "operation": "categorical-state-update",
+  "record_sha256": "sha256:bf97d2c9f9fee77a380e35d762201b6a91ad60499ae89dd0a0a86887bc0bd707",
+  "schema": "gnn-execution-receipt/v1",
+  "source_sha256": "sha256:a8fbf5926bb4b180551f2fb53665e3c679901bc9ea470fa311e7345d41c446ff",
+  "status": "refused",
+  "tolerance": 1e-08,
+  "worker_sha256": "sha256:fc0b98173de36150d80801a584bfed0ffb7504a04ca95dd1e182d5afabec6ec2"
+}

@@ -1,0 +1,17 @@
+# Model admission and execution receipts
+
+The public CLI exposes `plan`, `run` and `verify`. Each takes one record filename, `--source`, `--backend pymdp|rxinfer`, and a zero-based integer `--observation`. Optional `--catalog` supplies a `gnn-model-catalog/v1` file that must bind exactly one pair of source and record digests. Callers may also provide an independent `--record-sha256 sha256:...` obtained from their own trusted manifest. The source bytes must match the digest already carried by the record. Treat the catalog or record as originating from an exporter you trust.
+
+The admitted `gnn-model-record/v1` must report compliance, clean extraction, discrete state, one state factor and one observation modality. A has shape outcomes × states and each column sums to one. D has one entry per state and sums to one. Both parameters must be explicit. Values are finite probabilities. The absolute normalization tolerance is 10⁻⁹. An observation with zero prior predictive mass is refused.
+
+| Receipt status | Exit code | Interpretation |
+| --- | --- | --- |
+| planned | 0 | The model passed admission. The native worker has yet to run. |
+| passed | 0 | The native posterior agrees with the independent baseline to absolute tolerance 10⁻⁸. |
+| refused | 2 | A source, schema, parameter, catalog or support check failed. |
+| unavailable | 3 | The requested executable, project or scientific import was absent. |
+| failed | 4 | The runtime failed, timed out, returned invalid output or disagreed with the baseline. |
+
+Receipts use `gnn-execution-receipt/v1`. Successful runs identify the worker byte digest, source, record, selector, operation, reference, observed posterior, maximum absolute error, tolerance and observed runtime versions. The output digest binds the runtime object and returned posterior using sorted compact JSON encoded as UTF-8. Julia receipts also record available project and manifest hashes. Catalog-bound receipts carry the catalog file digest, model ID and core revision. The receipt path is replaced atomically. The same JSON is emitted to standard output.
+
+`verify` recomputes admission, input and worker identity, output digest and numerical agreement. It checks a saved receipt offline. A party who controls a receipt can recompute its digests. Execution authenticity requires retaining the trusted run log or independently rerunning the worker.

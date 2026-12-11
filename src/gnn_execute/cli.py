@@ -1,0 +1,103 @@
+"""Command-line interface. Native runtime paths and emitted receipt paths are explicit."""
+
+import argparse
+import json
+import math
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+from .execution import WORKERS, plan, run, verify
+
+CODES = {"planned": 0, "passed": 0, "refused": 2, "unavailable": 3, "failed": 4}
+
+
+def write_receipt(target: Path, data: str) -> None:
+    # Replace only after the receipt has been fully written in the same directory.
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=target.parent, delete=False
+    ) as out:
+        tmp = Path(out.name)
+        try:
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(tmp, target)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Admit or execute a native categorical state update."
+    )
+    parser.add_argument("command", choices=["plan", "run", "verify"])
+    parser.add_argument("record", type=Path, help="GNN model record JSON")
+    parser.add_argument(
+        "--source", type=Path, required=True, help="source bytes bound by the record"
+    )
+    parser.add_argument("--backend", choices=WORKERS, required=True)
+    parser.add_argument(
+        "--observation", type=int, required=True, help="zero-based observation index"
+    )
+    parser.add_argument(
+        "--catalog",
+        type=Path,
+        help="bind the source and record to a gnn-models catalog revision",
+    )
+    parser.add_argument(
+        "--record-sha256",
+        help="expected digest of the exact record, with sha256: prefix",
+    )
+    parser.add_argument(
+        "--runtime", help="native executable (Python interpreter or Julia)"
+    )
+    parser.add_argument(
+        "--julia-project", type=Path, help="provisioned RxInfer project directory"
+    )
+    parser.add_argument(
+        "--timeout", type=float, default=600, help="native deadline in seconds"
+    )
+    parser.add_argument(
+        "--receipt", type=Path, help="output for plan/run, input for verify"
+    )
+    args = parser.parse_args(argv)
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout requires positive finite seconds")
+    inputs = [args.record, args.source] + ([args.catalog] if args.catalog else [])
+    if args.receipt and args.receipt.resolve() in {path.resolve() for path in inputs}:
+        parser.error("choose a receipt path distinct from the model source and record")
+    receipt, problem = plan(
+        args.record,
+        args.source,
+        args.backend,
+        args.observation,
+        args.record_sha256,
+        args.catalog,
+    )
+    if args.command == "verify":
+        if not args.receipt:
+            parser.error("verify requires --receipt")
+        try:
+            verify(json.loads(args.receipt.read_bytes()), receipt, args.julia_project)
+        except (OSError, ValueError, RecursionError) as exc:
+            print(f"verification failed: {exc}", file=sys.stderr)
+            return 4
+        print("Receipt matches the model, worker and reference posterior.")
+        return 0
+    if args.command == "run" and problem is not None:
+        receipt = run(receipt, problem, args.runtime, args.julia_project, args.timeout)
+    encoded = json.dumps(receipt, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    if args.receipt:
+        try:
+            write_receipt(args.receipt, encoded)
+        except OSError as exc:
+            print(f"cannot write receipt: {exc}", file=sys.stderr)
+            return 4
+    sys.stdout.write(encoded)
+    return CODES[receipt["status"]]

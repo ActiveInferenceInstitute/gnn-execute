@@ -1,0 +1,11 @@
+# Reproducing the comparisons
+
+The repository's native runtime guide describes Linux provisioning. Install the runner and check out the sibling gnn-models catalog. Pass the data directory containing the unchanged catalog, source models and extracted records to the replication script. Each invocation runs two supported cases, verifies their receipts offline and requires an explicit refusal for the two-factor case.
+
+```sh
+data=../gnn-models/src/gnn_models/data
+python examples/qualify.py "$data" --backend pymdp --runtime /path/to/pymdp/python --out results
+python examples/qualify.py "$data" --backend rxinfer --runtime /path/to/julia --out results
+```
+
+The scientific Python and Julia installations may live outside the host environment. The Julia manifest records all resolved package versions. The Python receipt identifies the Python, PyMDP and JAX versions observed by the worker. The test suite includes an asymmetric native probe enabled by environment variables and a fast host-only suite. Changing the scientific packages, source bytes or extraction version produces a distinct qualification experiment.

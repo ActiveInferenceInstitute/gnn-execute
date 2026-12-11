@@ -1,0 +1,670 @@
+{
+  "compliance": {
+    "errors": [],
+    "valid": true
+  },
+  "compliant": true,
+  "extraction": {
+    "A_matrix": [
+      [
+        0.6,
+        0.1
+      ],
+      [
+        0.3,
+        0.2
+      ],
+      [
+        0.1,
+        0.7
+      ]
+    ],
+    "B_matrix": [
+      [
+        [
+          1.0
+        ],
+        [
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0
+        ],
+        [
+          1.0
+        ]
+      ]
+    ],
+    "C_vector": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "D_vector": [
+      0.25,
+      0.75
+    ],
+    "E_vector": null,
+    "action_variables": [
+      {
+        "comment": "One control",
+        "dimensions": [
+          1
+        ],
+        "name": "u",
+        "type": "float"
+      }
+    ],
+    "adapter_notes": [],
+    "connections": [
+      [
+        "D",
+        ">",
+        "s"
+      ],
+      [
+        "s",
+        "-",
+        "A"
+      ],
+      [
+        "A",
+        "-",
+        "o"
+      ],
+      [
+        "s",
+        "-",
+        "B"
+      ],
+      [
+        "u",
+        ">",
+        "B"
+      ]
+    ],
+    "control_factors": [
+      {
+        "comment": "One control",
+        "dimensions": [
+          1
+        ],
+        "index": 0,
+        "name": "u",
+        "role": "factor",
+        "size": 1,
+        "type": "float"
+      }
+    ],
+    "dimension_provenance": {
+      "num_actions": {
+        "source": "ModelParameters",
+        "value": 1
+      },
+      "num_observations": {
+        "source": "variable_dimensions",
+        "value": 3
+      },
+      "num_states": {
+        "source": "ModelParameters",
+        "value": 2
+      },
+      "num_timesteps": {
+        "source": "ModelParameters",
+        "value": 1
+      }
+    },
+    "equations": null,
+    "extraction_schema_version": "1.0.0",
+    "gnn_section": "ActInfPOMDP",
+    "gnn_version": "6.0.0",
+    "initial_parameterization": {
+      "A": [
+        [
+          0.6,
+          0.1
+        ],
+        [
+          0.3,
+          0.2
+        ],
+        [
+          0.1,
+          0.7
+        ]
+      ],
+      "B": [
+        [
+          [
+            1.0
+          ],
+          [
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0
+          ],
+          [
+            1.0
+          ]
+        ]
+      ],
+      "C": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "D": [
+        0.25,
+        0.75
+      ]
+    },
+    "matrices": {
+      "A": [
+        [
+          0.6,
+          0.1
+        ],
+        [
+          0.3,
+          0.2
+        ],
+        [
+          0.1,
+          0.7
+        ]
+      ],
+      "B": [
+        [
+          [
+            1.0
+          ],
+          [
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0
+          ],
+          [
+            1.0
+          ]
+        ]
+      ],
+      "C": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "D": [
+        0.25,
+        0.75
+      ]
+    },
+    "matrix_provenance": {
+      "A": {
+        "derived": false,
+        "shape": [
+          3,
+          2
+        ],
+        "source": "InitialParameterization"
+      },
+      "B": {
+        "canonical_order": [
+          "next_state",
+          "previous_state",
+          "action"
+        ],
+        "claimed_slice_convention": null,
+        "contradiction": false,
+        "declared_order": [
+          "next_state",
+          "previous_state",
+          "action"
+        ],
+        "declared_order_explicit": true,
+        "derived": false,
+        "detected_order": [
+          "next_state",
+          "previous_state",
+          "action"
+        ],
+        "reason": null,
+        "shape": [
+          2,
+          2,
+          1
+        ],
+        "source": "InitialParameterization"
+      },
+      "C": {
+        "derived": false,
+        "shape": [
+          3
+        ],
+        "source": "InitialParameterization"
+      },
+      "D": {
+        "derived": false,
+        "shape": [
+          2
+        ],
+        "source": "InitialParameterization"
+      }
+    },
+    "model_annotation": "A meter with three possible readings measures a two-state system. The state prior is skewed toward the second state. Reading zero has likelihood 0.6 in state zero and 0.1 in state one.",
+    "model_kind": "discrete",
+    "model_name": "Asymmetric observation instrument",
+    "model_parameters": {
+      "b_tensor_order": "next_state_previous_state_action",
+      "num_actions": 1,
+      "num_hidden_states": 2,
+      "num_obs": 3,
+      "num_timesteps": 1
+    },
+    "num_actions": 1,
+    "num_control_factors": 1,
+    "num_observation_modalities": 1,
+    "num_observations": 3,
+    "num_state_factors": 1,
+    "num_states": 2,
+    "num_timesteps": 1,
+    "observation_modalities": [
+      {
+        "comment": "Which of three readings occurred",
+        "dimensions": [
+          3
+        ],
+        "index": 0,
+        "name": "o",
+        "role": "factor",
+        "size": 3,
+        "type": "float"
+      }
+    ],
+    "observation_variables": [
+      {
+        "comment": "Which of three readings occurred",
+        "dimensions": [
+          3
+        ],
+        "name": "o",
+        "type": "float"
+      }
+    ],
+    "ontology_mapping": {
+      "A": "LikelihoodMatrix",
+      "B": "TransitionMatrix",
+      "C": "LogPreferenceVector",
+      "D": "PriorOverHiddenStates",
+      "o": "Observation",
+      "s": "HiddenState",
+      "t": "Time",
+      "u": "Action"
+    },
+    "passive_model": true,
+    "state_factors": [
+      {
+        "comment": "Belief over two states",
+        "dimensions": [
+          2
+        ],
+        "index": 0,
+        "name": "s",
+        "role": "factor",
+        "size": 2,
+        "type": "float"
+      }
+    ],
+    "state_variables": [
+      {
+        "comment": "Belief over two states",
+        "dimensions": [
+          2
+        ],
+        "name": "s",
+        "type": "float"
+      },
+      {
+        "comment": "Discrete time",
+        "dimensions": [
+          1
+        ],
+        "name": "t",
+        "type": "float"
+      }
+    ],
+    "time": "Time=t\nDynamic\nDiscrete\nModelTimeHorizon=1"
+  },
+  "extraction_errors": [],
+  "gnn": {
+    "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+    "version": "6.0.0"
+  },
+  "model": {
+    "annotation": "A meter with three possible readings measures a two-state system. The state prior is skewed toward the second state. Reading zero has likelihood 0.6 in state zero and 0.1 in state one.",
+    "connections": [
+      {
+        "sources": [
+          "D"
+        ],
+        "targets": [
+          "s"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "s"
+        ],
+        "targets": [
+          "A"
+        ],
+        "type": "undirected"
+      },
+      {
+        "sources": [
+          "A"
+        ],
+        "targets": [
+          "o"
+        ],
+        "type": "undirected"
+      },
+      {
+        "sources": [
+          "s"
+        ],
+        "targets": [
+          "B"
+        ],
+        "type": "undirected"
+      },
+      {
+        "sources": [
+          "u"
+        ],
+        "targets": [
+          "B"
+        ],
+        "type": "directed"
+      }
+    ],
+    "gnn_section": "ActInfPOMDP",
+    "name": "Asymmetric observation instrument",
+    "ontology": {
+      "A": "LikelihoodMatrix",
+      "B": "TransitionMatrix",
+      "C": "LogPreferenceVector",
+      "D": "PriorOverHiddenStates",
+      "o": "Observation",
+      "s": "HiddenState",
+      "t": "Time",
+      "u": "Action"
+    },
+    "parameters": [
+      {
+        "name": "A",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            0.6,
+            0.1
+          ],
+          [
+            0.3,
+            0.2
+          ],
+          [
+            0.1,
+            0.7
+          ]
+        ]
+      },
+      {
+        "name": "B",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            [
+              1.0
+            ],
+            [
+              0.0
+            ]
+          ],
+          [
+            [
+              0.0
+            ],
+            [
+              1.0
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "C",
+        "section": "InitialParameterization",
+        "value": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "D",
+        "section": "InitialParameterization",
+        "value": [
+          0.25,
+          0.75
+        ]
+      },
+      {
+        "name": "num_hidden_states",
+        "section": "ModelParameters",
+        "value": 2
+      },
+      {
+        "name": "num_obs",
+        "section": "ModelParameters",
+        "value": 3
+      },
+      {
+        "name": "num_actions",
+        "section": "ModelParameters",
+        "value": 1
+      },
+      {
+        "name": "num_timesteps",
+        "section": "ModelParameters",
+        "value": 1
+      },
+      {
+        "name": "b_tensor_order",
+        "section": "ModelParameters",
+        "value": "next_state_previous_state_action"
+      }
+    ],
+    "section_order": [
+      "GNNSection",
+      "GNNVersionAndFlags",
+      "ModelName",
+      "ModelAnnotation",
+      "StateSpaceBlock",
+      "Connections",
+      "InitialParameterization",
+      "Time",
+      "ActInfOntologyAnnotation",
+      "ModelParameters",
+      "Footer",
+      "Signature"
+    ],
+    "sections": {
+      "Footer": "A rectangular likelihood fixture for native adapter qualification.",
+      "Signature": "Active Inference Institute",
+      "Time": "Time=t\nDynamic\nDiscrete\nModelTimeHorizon=1"
+    },
+    "variables": [
+      {
+        "data_type": "float",
+        "declaration": "2,type=float",
+        "description": "Belief over two states",
+        "dimensions": [
+          2
+        ],
+        "name": "s",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "3,type=int",
+        "description": "Which of three readings occurred",
+        "dimensions": [
+          3
+        ],
+        "name": "o",
+        "var_type": "observation"
+      },
+      {
+        "data_type": "float",
+        "declaration": "3,2,type=float",
+        "description": "Likelihood rows are readings and columns are states",
+        "dimensions": [
+          3,
+          2
+        ],
+        "name": "A",
+        "var_type": "likelihood_matrix"
+      },
+      {
+        "data_type": "float",
+        "declaration": "2,2,1,type=float",
+        "description": "Identity transition",
+        "dimensions": [
+          2,
+          2,
+          1
+        ],
+        "name": "B",
+        "var_type": "transition_matrix"
+      },
+      {
+        "data_type": "float",
+        "declaration": "3,type=float",
+        "description": "Neutral observation preferences",
+        "dimensions": [
+          3
+        ],
+        "name": "C",
+        "var_type": "preference_vector"
+      },
+      {
+        "data_type": "float",
+        "declaration": "2,type=float",
+        "description": "Nonuniform initial probabilities",
+        "dimensions": [
+          2
+        ],
+        "name": "D",
+        "var_type": "prior_vector"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "1,type=int",
+        "description": "One control",
+        "dimensions": [
+          1
+        ],
+        "name": "u",
+        "var_type": "action"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "1,type=int",
+        "description": "Discrete time",
+        "dimensions": [
+          1
+        ],
+        "name": "t",
+        "var_type": "hidden_state"
+      }
+    ],
+    "version_flags": "GNN v1"
+  },
+  "model_kinds": [
+    "flat"
+  ],
+  "model_kinds_error": null,
+  "ontology_resolution": {
+    "labels": {
+      "Action": {
+        "identifier": "term-action",
+        "ontology_term": "Action",
+        "status": "resolved"
+      },
+      "HiddenState": {
+        "identifier": "term-hidden-state",
+        "ontology_term": "Hidden State",
+        "status": "resolved"
+      },
+      "LikelihoodMatrix": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "LogPreferenceVector": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "Observation": {
+        "identifier": "term-observation",
+        "ontology_term": "Observation",
+        "status": "resolved"
+      },
+      "PriorOverHiddenStates": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "Time": {
+        "identifier": "term-time",
+        "ontology_term": "time",
+        "status": "resolved"
+      },
+      "TransitionMatrix": {
+        "identifier": "term-transition",
+        "ontology_term": "transition",
+        "status": "resolved"
+      }
+    },
+    "pin_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc",
+    "problem": null,
+    "release": "v5",
+    "sha256": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0",
+    "verified": true
+  },
+  "parse": {
+    "errors": [],
+    "success": true,
+    "warnings": []
+  },
+  "schema": "gnn-model-record/v1",
+  "source": {
+    "bytes": 1379,
+    "name": "asymmetric_observation.gnn.md",
+    "sha256": "sha256:fdec33353bbd13155cc57f3f534364fced259cba40d69258ca6759da6a4762d3"
+  },
+  "typecheck": {
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  }
+}

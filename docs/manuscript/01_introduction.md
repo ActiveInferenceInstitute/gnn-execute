@@ -1,0 +1,7 @@
+# A one-observation experiment for model execution
+
+A model specification describes probability distributions and conditional dependencies. Executing that specification adds choices about array orientation, observation encoding, precision and backend algorithms. A parser can validate dimension declarations while an execution adapter still supplies a transposed square array or interprets an outcome index as a state. Success at process exit does little to expose such errors.
+
+Generalized Notation Notation provides a structured description of active inference models and a pipeline for parsing and extracting their parameters [@gnn]. The portability question considered here is narrow. Given an initial discrete state prior, one observation modality and the same likelihood, does a backend return the categorical posterior implied by the source-bound record? This experiment fixes the operation before introducing an engine. The observation update has an exact reference for arbitrary finite dimensions, and does not require training, policy search or a simulation seed.
+
+The runner places the scientific program outside its own environment. PyMDP exposes state inference using discrete generative models [@heins2022]. RxInfer expresses conditional dependencies in a factor graph and computes beliefs by message passing [@bagaev2023]. Their model interfaces differ enough that agreement is an informative integration check. The measurements below concern particular package versions and specified inputs.
