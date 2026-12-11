@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from .execution import WORKERS, plan, run, verify
+from .jsonio import loads
 
 CODES = {"planned": 0, "passed": 0, "refused": 2, "unavailable": 3, "failed": 4}
 
@@ -84,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.receipt:
             parser.error("verify requires --receipt")
         try:
-            verify(json.loads(args.receipt.read_bytes()), receipt, args.julia_project)
+            verify(loads(args.receipt.read_bytes()), receipt, args.julia_project)
         except (OSError, ValueError, RecursionError) as exc:
             print(f"verification failed: {exc}", file=sys.stderr)
             return 4

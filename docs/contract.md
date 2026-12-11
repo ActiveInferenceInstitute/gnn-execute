@@ -2,6 +2,8 @@
 
 The public CLI exposes `plan`, `run` and `verify`. Each takes one record filename, `--source`, `--backend pymdp|rxinfer`, and a zero-based integer `--observation`. Optional `--catalog` supplies a `gnn-model-catalog/v1` file that must bind exactly one pair of source and record digests. Callers may also provide an independent `--record-sha256 sha256:...` obtained from their own trusted manifest. The source bytes must match the digest already carried by the record. Treat the catalog or record as originating from an exporter you trust.
 
+The decoder rejects repeated keys at any depth, nonfinite numeric literals and floating-point overflow in records, catalogs, receipts and native output.
+
 The admitted `gnn-model-record/v1` must report compliance, clean extraction, discrete state, one state factor and one observation modality. A has shape outcomes × states and each column sums to one. D has one entry per state and sums to one. Both parameters must be explicit. Values are finite probabilities. The absolute normalization tolerance is 10⁻⁹. An observation with zero prior predictive mass is refused.
 
 | Receipt status | Exit code | Interpretation |

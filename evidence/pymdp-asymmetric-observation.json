@@ -1,0 +1,28 @@
+{
+  "backend": "pymdp",
+  "executor_version": "0.1.0",
+  "expected_posterior": [
+    0.6666666666666666,
+    0.3333333333333333
+  ],
+  "max_abs_error": 1.1102230246251565e-16,
+  "observation": 0,
+  "operation": "categorical-state-update",
+  "output_sha256": "sha256:97e9720689fce570c47601b5c17bdab4745a1b05b738c926549a90cc0112e173",
+  "posterior": [
+    0.6666666666666665,
+    0.3333333333333334
+  ],
+  "record_sha256": "sha256:3da12310e31c297e9ee445cf5e11cbd56e1995dd777426755208fe1ab244ebae",
+  "runtime": {
+    "inferactively-pymdp": "1.0.5",
+    "jax": "0.12.1",
+    "platform": "cpu",
+    "python": "3.14.10"
+  },
+  "schema": "gnn-execution-receipt/v1",
+  "source_sha256": "sha256:fdec33353bbd13155cc57f3f534364fced259cba40d69258ca6759da6a4762d3",
+  "status": "passed",
+  "tolerance": 1e-08,
+  "worker_sha256": "sha256:fc0b98173de36150d80801a584bfed0ffb7504a04ca95dd1e182d5afabec6ec2"
+}

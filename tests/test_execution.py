@@ -6,12 +6,14 @@ import json
 import os
 import stat
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
 from gnn_execute.cli import main
 from gnn_execute.execution import plan, run, verify
+from gnn_execute.jsonio import loads
 from gnn_execute.model import Refused, admit, digest
 
 
@@ -61,10 +63,40 @@ class ExecutionTests(unittest.TestCase):
     def test_refuses_wrong_source_record_and_schema(self):
         planned, _ = plan(self.record, self.source, "pymdp", 0, "sha256:other")
         self.assertEqual(planned["status"], "refused")
+        blank, _ = plan(self.record, self.source, "pymdp", 0, "")
+        self.assertEqual(blank["status"], "refused")
         self.source.write_text("changed")
         self.assertEqual(self.planned()[0]["status"], "refused")
         self.record.write_bytes(b"{")
         self.assertEqual(self.planned()[0]["status"], "refused")
+
+    def test_duplicate_scientific_parameter_is_refused_before_inference(self):
+        raw = self.record.read_text()
+        ambiguous = raw.replace('"A_matrix":', '"A_matrix": [], "A_matrix":', 1)
+        self.assertNotEqual(ambiguous, raw)
+        self.record.write_text(ambiguous)
+        receipt, problem = self.planned()
+        self.assertEqual(receipt["status"], "refused")
+        self.assertIn("duplicate JSON key: A_matrix", receipt["detail"])
+        self.assertIsNone(problem)
+
+    def test_json_protocol_rejects_nonfinite_and_duplicate_values(self):
+        for raw in (
+            '{"x": [NaN]}',
+            '{"x": 1e10000}',
+            '{"x": -Infinity}',
+            '{"source": 1, "source": 2}',
+        ):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                loads(raw)
+
+    def test_saved_pymdp_probe_matches_checked_source_and_current_worker(self):
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "evidence"
+            / "pymdp-asymmetric-observation.json"
+        )
+        verify(loads(path.read_bytes()), self.planned()[0])
 
     def test_catalog_must_bind_same_pair(self):
         cat = self.root / "catalog.json"
@@ -141,6 +173,20 @@ class ExecutionTests(unittest.TestCase):
         result = run(planned, problem, executable=str(worker), timeout=0.02)
         self.assertEqual(result["status"], "failed")
         self.assertIn("deadline", result["detail"])
+
+    @unittest.skipUnless(os.name == "posix", "process group cleanup uses POSIX")
+    def test_deadline_cancels_descendant_workers(self):
+        marker = self.root / "descendant-survived"
+        worker = self.root / "runtime"
+        worker.write_text(
+            "#!/bin/sh\n(sleep .35; touch '" + str(marker) + "') &\nwait\n"
+        )
+        worker.chmod(0o700)
+        planned, problem = self.planned()
+        result = run(planned, problem, executable=str(worker), timeout=0.12)
+        self.assertEqual(result["status"], "failed")
+        time.sleep(0.32)
+        self.assertFalse(marker.exists())
 
     @unittest.skipUnless(
         os.environ.get("PYMDP_PYTHON"), "set PYMDP_PYTHON for native asymmetric probe"

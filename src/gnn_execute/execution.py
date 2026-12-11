@@ -3,12 +3,14 @@
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .jsonio import loads
 from .model import POSTERIOR_TOLERANCE, Problem, Refused, admit, digest, probabilities
 
 BACKENDS = Path(__file__).with_name("backends")
@@ -17,7 +19,7 @@ WORKERS = {"pymdp": BACKENDS / "pymdp_worker.py", "rxinfer": BACKENDS / "rxinfer
 
 def catalog_identity(path: Path, source_sha: str, record_sha: str) -> dict:
     raw = path.read_bytes()
-    catalog = json.loads(raw)
+    catalog = loads(raw)
     if not isinstance(catalog, dict) or catalog.get("schema") != "gnn-model-catalog/v1":
         raise Refused("expected a gnn-model-catalog/v1 object")
     revision, entries = catalog.get("revision"), catalog.get("models")
@@ -63,7 +65,7 @@ def plan(
         raw = record_path.read_bytes()
         receipt["record_sha256"] = digest(raw)
         if (
-            expected_record_digest
+            expected_record_digest is not None
             and receipt["record_sha256"] != expected_record_digest
         ):
             raise Refused("record bytes differ from the caller's pinned digest")
@@ -74,7 +76,7 @@ def plan(
                     catalog, receipt["source_sha256"], receipt["record_sha256"]
                 )
             )
-        record = json.loads(raw)
+        record = loads(raw)
         problem = admit(record, receipt["source_sha256"], observation)
         receipt["expected_posterior"] = problem.expected()
     except (OSError, ValueError, RecursionError) as exc:
@@ -129,6 +131,37 @@ def julia_project_identity(project: Path) -> dict:
     return result
 
 
+def invoke(
+    command: list[str], payload: str, env: dict, timeout: float
+) -> subprocess.CompletedProcess:
+    # Julia can start its own precompile helpers. Keep them inside the same deadline.
+    posix = os.name == "posix"
+    with subprocess.Popen(
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        start_new_session=posix,
+    ) as process:
+        try:
+            output, errors = process.communicate(payload, timeout=timeout)
+        except BaseException:
+            if posix:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            else:
+                process.kill()
+            process.communicate()
+            raise
+        return subprocess.CompletedProcess(command, process.returncode, output, errors)
+
+
 def run(
     receipt: dict,
     problem: Problem,
@@ -165,7 +198,7 @@ def run(
         command = [
             executable or "julia",
             "--startup-file=no",
-            "--compiled-modules=existing",
+            "--pkgimages=no",
             f"--project={project.resolve()}",
             str(worker),
         ]
@@ -173,18 +206,13 @@ def run(
         rows = [" ".join(map(str, row)) for row in [problem.prior, *problem.likelihood]]
         payload = "\n".join([header, *rows]) + "\n"
         env.update(
-            JULIA_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", LOG_USING_RXINFER="false"
+            JULIA_NUM_THREADS="1",
+            JULIA_NUM_PRECOMPILE_TASKS="1",
+            OPENBLAS_NUM_THREADS="1",
+            LOG_USING_RXINFER="false",
         )
     try:
-        proc = subprocess.run(
-            command,
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-            timeout=timeout,
-            env=env,
-        )
+        proc = invoke(command, payload, env, timeout)
     except FileNotFoundError:
         return {
             **receipt,
@@ -207,7 +235,7 @@ def run(
             "detail": proc.stderr.strip()[-2400:],
         }
     try:
-        result = json.loads(proc.stdout)
+        result = loads(proc.stdout)
         if not isinstance(result, dict):
             raise TypeError("worker did not emit a result object")
         runtime = result.get("runtime")

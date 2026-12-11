@@ -18,11 +18,11 @@ Use Julia 1.13.2. The Julia environment distributed in `src/gnn_execute/backends
 
 ```sh
 project="$PWD/src/gnn_execute/backends"
-julia --startup-file=no --project="$project" -e 'using Pkg; Pkg.instantiate()'
+JULIA_NUM_PRECOMPILE_TASKS=1 julia --startup-file=no --pkgimages=no --project="$project" -e 'using Pkg; Pkg.instantiate()'
 gnn-execute run record.json --source model.md --catalog catalog.json --backend rxinfer --observation 0 --runtime julia --julia-project "$project" --receipt rxinfer.json
 ```
 
-The native graph has a categorical state and a discrete observation transition using A. The observation is a one-hot vector. `infer` returns a posterior over the latent state. The CLI honors `JULIA_DEPOT_PATH` and records the actual Julia and RxInfer versions. For a separate prepared environment pass its directory with `--julia-project`. For a cold build increase `--timeout` as needed.
+The native graph has a categorical state and a discrete observation transition using A. The observation is a one-hot vector. `infer` returns a posterior over the latent state. The CLI honors `JULIA_DEPOT_PATH` and records the actual Julia and RxInfer versions. For a separate prepared environment pass its directory with `--julia-project`. The worker uses reusable Julia module caches and a single precompile task. Provisioning these caches ahead of the first numerical call avoids repeated cold compilation. In a shared cold environment use `--timeout 2400` for the first run. Later calls use the same depot.
 
 ## Qualification
 
