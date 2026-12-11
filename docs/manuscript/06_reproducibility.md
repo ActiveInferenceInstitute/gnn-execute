@@ -4,14 +4,20 @@ The repository's native runtime guide describes Linux provisioning. Install the 
 
 ```sh
 data=../gnn-models/src/gnn_models/data
-python examples/qualify.py "$data" --backend pymdp --runtime /path/to/pymdp/python --out results
-python examples/qualify.py "$data" --backend rxinfer --runtime /path/to/julia --out results
+python examples/qualify.py "$data" --backend pymdp \
+  --runtime /path/to/pymdp/python --out results
+python examples/qualify.py "$data" --backend rxinfer \
+  --runtime /path/to/julia --out results
 ```
 
 The asymmetric probe is available without a catalog checkout. Run it against the upstream-generated record and the original source.
 
 ```sh
-gnn-execute run examples/asymmetric_observation.record.json --source examples/asymmetric_observation.gnn.md --backend pymdp --observation 0 --runtime /path/to/pymdp/python --receipt results/pymdp-asymmetric-observation.json
+gnn-execute run examples/asymmetric_observation.record.json \
+  --source examples/asymmetric_observation.gnn.md \
+  --backend pymdp --observation 0 \
+  --runtime /path/to/pymdp/python \
+  --receipt results/pymdp-asymmetric-observation.json
 ```
 
 For the Julia measurement of the same probe, use `--backend rxinfer`, supply the Julia executable and select a separate receipt path. The scientific Python and Julia installations may live outside the host environment. The Julia manifest records all resolved package versions. The Python receipt identifies the Python, PyMDP and JAX versions observed by the worker. The test suite includes an asymmetric native probe enabled by environment variables and a fast host-only suite. Changing the scientific packages, source bytes or extraction version produces a distinct qualification experiment.
