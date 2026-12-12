@@ -17,6 +17,8 @@ CPU and RxInfer 6.1.0 on Julia 1.13.2. The first observation was zero and the
 second was two. Each receipt binds the same source, record and
 [rational reference](../examples/controlled_observation.reference.json). The
 two native workers met the reference to at most 1.12 × 10⁻¹⁶ across all four runs.
+The [PyMDP CPU lock verification](pymdp-cpu-lock.json) binds the exact
+scientific environment to both PyMDP receipts.
 
 | Action | Exact first posterior | Exact second posterior | Receipts |
 | --- | --- | --- | --- |

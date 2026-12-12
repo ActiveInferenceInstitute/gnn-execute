@@ -27,3 +27,8 @@ directory. To reproduce either backend, use the controlled observation command
 from the project guide and select action zero or action one. The evidence
 directory documents the four native receipts and the wheel hashes needed to
 verify the archived initial-observation receipts.
+
+The new PyMDP study retains the exact Linux CPU dependency closure and compares
+the installed files with the corresponding official wheel records. The native
+interpreter used Python 3.14.10. The Julia project and manifest identify the
+RxInfer study environment.

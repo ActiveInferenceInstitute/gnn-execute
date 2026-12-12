@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from importlib.resources import files
 from pathlib import Path
 
 from gnn_execute.execution import plan, run, verify
@@ -25,6 +26,21 @@ def controlled_plan(backend, action):
 
 
 class ControlledTests(unittest.TestCase):
+    def test_packaged_cpu_lock_matches_measured_evidence(self):
+        metadata = loads((ROOT / "evidence/pymdp-cpu-lock.json").read_bytes())
+        lock = files("gnn_execute").joinpath(
+            "backends", "pymdp-linux-cp314-x86_64.requirements.txt"
+        ).read_bytes()
+        self.assertEqual(digest(lock), "sha256:" + metadata["lock_sha256"])
+        pins = [line for line in lock.decode().splitlines() if not line.startswith("#")]
+        self.assertEqual(pins, [
+            f"{wheel['name']}=={wheel['version']} --hash=sha256:{wheel['sha256']}"
+            for wheel in metadata["artifacts"]
+        ])
+        self.assertTrue(all(wheel["verified_installed_files"] for wheel in metadata["artifacts"]))
+        for name, expected in metadata["native_measurements_sha256"].items():
+            self.assertEqual(digest((ROOT / "evidence" / name).read_bytes()), "sha256:" + expected)
+
     def test_qualified_actions_change_only_the_next_posterior(self):
         for backend in ("pymdp", "rxinfer"):
             for action, expected in enumerate(EXPECTED):
