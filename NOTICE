@@ -1,0 +1,11 @@
+The controlled and asymmetric observation fixtures and study receipts were
+prepared by the Active Inference Institute and are distributed under Apache
+License 2.0. The fixture records identify the public GNN reader revision.
+
+The source models identified by the archived catalog receipts are provided
+through gnn-models. See its catalog and NOTICE for original credit, source
+revisions and redistribution terms. PyMDP, JAX, Julia and RxInfer are separate
+runtime dependencies with their own licenses. Their code is not in this wheel.
+
+The materials distributed in this project are available for commercial use
+subject to Apache License 2.0 and its attribution requirements.

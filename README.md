@@ -22,3 +22,18 @@ The v1 operation uses the initial state prior and one likelihood row. The two-st
 - [Documentation and architecture](docs/README.md)
 - [Methods manuscript and replication evidence](docs/manuscript/README.md)
 - [Local test command](run.sh)
+
+## Controlled filtering
+
+The controlled fixture adds a two-observation study with one declared action
+between observations. The selected action changes the next filtered posterior
+while the first posterior retains its value.
+
+    gnn-execute plan examples/controlled_observation.record.json \
+      --source examples/controlled_observation.gnn.md \
+      --catalog examples/controlled_observation.reference.json \
+      --backend pymdp --observations 0 2 --actions 0
+
+[Controlled operation and receipt fields](docs/contract.md#controlled-filter) ·
+[Native qualification and archived replay](evidence/README.md) ·
+[Attribution](NOTICE)
