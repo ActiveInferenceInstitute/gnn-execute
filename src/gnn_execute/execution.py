@@ -6,15 +6,29 @@ import re
 import signal
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 from . import __version__
 from .jsonio import loads
-from .model import POSTERIOR_TOLERANCE, Problem, Refused, admit, digest, probabilities
+from .model import (
+    POSTERIOR_TOLERANCE,
+    ControlledProblem,
+    Problem,
+    Refused,
+    admit,
+    admit_controlled,
+    digest,
+    probabilities,
+)
 
 BACKENDS = Path(__file__).with_name("backends")
 WORKERS = {"pymdp": BACKENDS / "pymdp_worker.py", "rxinfer": BACKENDS / "rxinfer.jl"}
+CONTROLLED_WORKERS = {
+    "pymdp": BACKENDS / "pymdp_controlled.py",
+    "rxinfer": BACKENDS / "rxinfer_controlled.jl",
+}
 
 
 def catalog_identity(path: Path, source_sha: str, record_sha: str) -> dict:
@@ -43,25 +57,89 @@ def catalog_identity(path: Path, source_sha: str, record_sha: str) -> dict:
     }
 
 
+def controlled_reference_identity(path: Path, receipt: dict, record: dict) -> dict:
+    raw = path.read_bytes()
+    reference = loads(raw)
+    if not isinstance(reference, dict) or reference.get("schema") != "gnn-controlled-reference/v1":
+        raise Refused("expected a gnn-controlled-reference/v1 object for controlled filtering")
+    if any(reference.get(key) != receipt[key] for key in ("source_sha256", "record_sha256")):
+        raise Refused("controlled reference does not identify the supplied source and record")
+    model_id, revision = reference.get("model_id"), reference.get("reader_revision")
+    reader = record.get("gnn")
+    if (
+        not isinstance(model_id, str)
+        or not model_id
+        or not isinstance(revision, str)
+        or not re.fullmatch(r"[a-f0-9]{40}", revision)
+        or not isinstance(reader, dict)
+        or reader.get("commit") != revision
+    ):
+        raise Refused("controlled reference model identity or reader revision differs")
+    axes = record["extraction"]["matrix_provenance"]["B"]["declared_order"]
+    if reference.get("transition_axes") != axes:
+        raise Refused("controlled reference transition axes differ from the record")
+    cases = reference.get("cases")
+    if not isinstance(cases, list):
+        raise Refused("controlled reference requires cases")
+    matches = [
+        row for row in cases
+        if isinstance(row, dict)
+        and all(
+            isinstance(row.get(key), list)
+            and all(type(value) is int for value in row[key])
+            and row[key] == receipt[key]
+            for key in ("observations", "actions")
+        )
+    ]
+    if len(matches) != 1:
+        raise Refused("controlled reference must identify exactly one matching selector")
+    posteriors = matches[0].get("posteriors")
+    if not isinstance(posteriors, list) or any(
+        not isinstance(row, list) or any(not isinstance(value, str) for value in row)
+        for row in posteriors
+    ):
+        raise Refused("controlled reference requires rational posterior strings")
+    try:
+        expected = [[float(Fraction(value)) for value in row] for row in posteriors]
+    except (ValueError, ZeroDivisionError, OverflowError) as exc:
+        raise Refused("controlled reference has invalid rational posteriors") from exc
+    if expected != receipt["expected_posteriors"]:
+        raise Refused("controlled reference posteriors differ from the independent filter")
+    return {"catalog_sha256": digest(raw), "model_id": model_id, "core_revision": revision}
+
+
 def plan(
     record_path: Path,
     source_path: Path,
     backend: str,
-    observation: int,
+    observation: int | None,
     expected_record_digest: str | None = None,
     catalog: Path | None = None,
-) -> tuple[dict, Problem | None]:
+    *,
+    observations: list[int] | None = None,
+    actions: list[int] | None = None,
+) -> tuple[dict, Problem | ControlledProblem | None]:
     receipt = {
         "schema": "gnn-execution-receipt/v1",
         "operation": "categorical-state-update",
         "backend": backend,
-        "observation": observation,
         "executor_version": __version__,
-        "worker_sha256": digest(WORKERS[backend].read_bytes()),
         "status": "refused",
         "tolerance": POSTERIOR_TOLERANCE,
     }
+    controlled = observations is not None or actions is not None
+    if controlled:
+        receipt.update(
+            schema="gnn-execution-receipt/v2",
+            operation="categorical-controlled-filter",
+            observations=observations,
+            actions=actions,
+        )
+    else:
+        receipt["observation"] = observation
+    worker = (CONTROLLED_WORKERS if controlled else WORKERS)[backend]
     try:
+        receipt["worker_sha256"] = digest(worker.read_bytes())
         raw = record_path.read_bytes()
         receipt["record_sha256"] = digest(raw)
         if (
@@ -70,15 +148,26 @@ def plan(
         ):
             raise Refused("record bytes differ from the caller's pinned digest")
         receipt["source_sha256"] = digest(source_path.read_bytes())
-        if catalog is not None:
+        if catalog is not None and not controlled:
             receipt.update(
                 catalog_identity(
                     catalog, receipt["source_sha256"], receipt["record_sha256"]
                 )
             )
         record = loads(raw)
-        problem = admit(record, receipt["source_sha256"], observation)
-        receipt["expected_posterior"] = problem.expected()
+        if controlled:
+            if observation is not None or observations is None or actions is None:
+                raise Refused("choose either --observation or --observations and --actions")
+            problem = admit_controlled(record, receipt["source_sha256"], observations, actions)
+            receipt["expected_posteriors"] = problem.expected()
+            receipt["state_labels"] = [
+                f"state[{i}]" for i in range(len(problem.initial.prior))
+            ]
+            if catalog is not None:
+                receipt.update(controlled_reference_identity(catalog, receipt, record))
+        else:
+            problem = admit(record, receipt["source_sha256"], observation)
+            receipt["expected_posterior"] = problem.expected()
     except (OSError, ValueError, RecursionError) as exc:
         receipt["detail"] = str(exc)
         return receipt, None
@@ -87,7 +176,11 @@ def plan(
 
 
 def compare(receipt: dict, posterior: Any) -> tuple[list[float], float]:
-    expected = receipt["expected_posterior"]
+    posterior, error = compare_vector(receipt["expected_posterior"], posterior)
+    return posterior, error
+
+
+def compare_vector(expected: list[float], posterior: Any) -> tuple[list[float], float]:
     posterior = probabilities(posterior, len(expected), "native posterior")
     error = max(
         abs(actual - target) for actual, target in zip(posterior, expected, strict=True)
@@ -97,6 +190,17 @@ def compare(receipt: dict, posterior: Any) -> tuple[list[float], float]:
             f"native posterior outside tolerance (maximum absolute error {error})"
         )
     return posterior, error
+
+
+def compare_steps(receipt: dict, posteriors: Any) -> tuple[list[list[float]], float]:
+    expected = receipt["expected_posteriors"]
+    if not isinstance(posteriors, list) or len(posteriors) != len(expected):
+        raise ValueError("worker must return one posterior per observation")
+    comparisons = [
+        compare_vector(target, observed)
+        for target, observed in zip(expected, posteriors, strict=True)
+    ]
+    return [row for row, _ in comparisons], max(error for _, error in comparisons)
 
 
 def validate_runtime(backend: str, runtime: Any) -> None:
@@ -111,8 +215,8 @@ def validate_runtime(backend: str, runtime: Any) -> None:
         raise ValueError("worker omitted its runtime identity")
 
 
-def output_digest(posterior: list[float], runtime: dict) -> str:
-    output = {"posterior": posterior, "runtime": runtime}
+def output_digest(posterior: Any, runtime: dict, *, field: str = "posterior") -> str:
+    output = {field: posterior, "runtime": runtime}
     return digest(
         json.dumps(
             output, sort_keys=True, separators=(",", ":"), allow_nan=False
@@ -164,24 +268,30 @@ def invoke(
 
 def run(
     receipt: dict,
-    problem: Problem,
+    problem: Problem | ControlledProblem,
     executable: str | None = None,
     julia_project: Path | None = None,
     timeout: float = 600,
 ) -> dict:
     receipt = dict(receipt)
     backend = receipt["backend"]
-    worker = WORKERS[backend]
+    controlled = isinstance(problem, ControlledProblem)
+    worker = (CONTROLLED_WORKERS if controlled else WORKERS)[backend]
+    initial = problem.initial if controlled else problem
+    posteriors = "posteriors" if controlled else "posterior"
     env = dict(os.environ)
     if backend == "pymdp":
         command = [executable or sys.executable, "-I", str(worker)]
-        payload = json.dumps(
-            {
-                "D": problem.prior,
-                "A": problem.likelihood,
-                "observation": problem.observation,
-            }
-        )
+        inputs = {"D": initial.prior, "A": initial.likelihood}
+        if controlled:
+            inputs.update(
+                B=problem.transition,
+                observations=[initial.observation, problem.next_observation],
+                actions=[problem.action],
+            )
+        else:
+            inputs["observation"] = initial.observation
+        payload = json.dumps(inputs)
         env.update(JAX_PLATFORMS="cpu", JAX_ENABLE_X64="true", OPENBLAS_NUM_THREADS="1")
     else:
         project = julia_project or BACKENDS
@@ -202,8 +312,20 @@ def run(
             f"--project={project.resolve()}",
             str(worker),
         ]
-        header = f"{len(problem.likelihood)} {len(problem.prior)} {problem.observation}"
-        rows = [" ".join(map(str, row)) for row in [problem.prior, *problem.likelihood]]
+        header = f"{len(initial.likelihood)} {len(initial.prior)}"
+        rows = [initial.prior, *initial.likelihood]
+        if controlled:
+            header += (
+                f" {len(problem.transition[0][0])} {initial.observation}"
+                f" {problem.next_observation} {problem.action}"
+            )
+            rows.extend(
+                [value for actions in row for value in actions]
+                for row in problem.transition
+            )
+        else:
+            header += f" {initial.observation}"
+        rows = [" ".join(map(str, row)) for row in rows]
         payload = "\n".join([header, *rows]) + "\n"
         env.update(
             JULIA_NUM_THREADS="1",
@@ -240,13 +362,14 @@ def run(
             raise TypeError("worker did not emit a result object")
         runtime = result.get("runtime")
         validate_runtime(backend, runtime)
-        posterior, error = compare(receipt, result.get("posterior"))
+        comparator = compare_steps if controlled else compare
+        posterior, error = comparator(receipt, result.get(posteriors))
         return {
             **receipt,
-            "posterior": posterior,
+            posteriors: posterior,
             "runtime": runtime,
             "max_abs_error": error,
-            "output_sha256": output_digest(posterior, runtime),
+            "output_sha256": output_digest(posterior, runtime, field=posteriors),
             "status": "passed",
         }
     except (ValueError, TypeError, RecursionError) as exc:
@@ -266,7 +389,10 @@ def verify(passed: Any, planned: dict, julia_project: Path | None = None) -> Non
             raise ValueError(
                 f"receipt differs from current inputs or implementation at {key}"
             )
-    _, error = compare(planned, passed.get("posterior"))
+    controlled = planned["schema"] == "gnn-execution-receipt/v2"
+    comparator = compare_steps if controlled else compare
+    field = "posteriors" if controlled else "posterior"
+    _, error = comparator(planned, passed.get(field))
     if error != passed.get("max_abs_error"):
         raise ValueError("reported numerical error differs from the verified error")
     validate_runtime(planned["backend"], passed.get("runtime"))
@@ -279,7 +405,7 @@ def verify(passed: Any, planned: dict, julia_project: Path | None = None) -> Non
             raise ValueError(
                 "Julia project or manifest differs from the native receipt"
             )
-    if output_digest(passed["posterior"], passed["runtime"]) != passed.get(
+    if output_digest(passed[field], passed["runtime"], field=field) != passed.get(
         "output_sha256"
     ):
         raise ValueError("native output digest differs from receipt")

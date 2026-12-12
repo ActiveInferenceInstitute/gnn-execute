@@ -35,7 +35,7 @@ def write_receipt(target: Path, data: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Admit or execute a native categorical state update."
+        description="Admit or execute a native categorical state update or controlled filter."
     )
     parser.add_argument("command", choices=["plan", "run", "verify"])
     parser.add_argument("record", type=Path, help="GNN model record JSON")
@@ -43,13 +43,22 @@ def main(argv: list[str] | None = None) -> int:
         "--source", type=Path, required=True, help="source bytes bound by the record"
     )
     parser.add_argument("--backend", choices=WORKERS, required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument(
+        "--observation", type=int, help="zero-based single observation index"
+    )
+    selection.add_argument(
+        "--observations", type=int, nargs=2, metavar=("FIRST", "SECOND"),
+        help="two zero-based observation indices for controlled filtering",
+    )
     parser.add_argument(
-        "--observation", type=int, required=True, help="zero-based observation index"
+        "--actions", type=int, nargs=1, metavar="ACTION",
+        help="one zero-based action index for the transition between observations",
     )
     parser.add_argument(
         "--catalog",
         type=Path,
-        help="bind the source and record to a gnn-models catalog revision",
+        help="bind the inputs to the single-observation catalog or controlled reference",
     )
     parser.add_argument(
         "--record-sha256",
@@ -68,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
         "--receipt", type=Path, help="output for plan/run, input for verify"
     )
     args = parser.parse_args(argv)
+    if (args.observations is not None) != (args.actions is not None):
+        parser.error("--observations and --actions must be used together")
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--timeout requires positive finite seconds")
     inputs = [args.record, args.source] + ([args.catalog] if args.catalog else [])
@@ -80,6 +91,8 @@ def main(argv: list[str] | None = None) -> int:
         args.observation,
         args.record_sha256,
         args.catalog,
+        observations=args.observations,
+        actions=args.actions,
     )
     if args.command == "verify":
         if not args.receipt:

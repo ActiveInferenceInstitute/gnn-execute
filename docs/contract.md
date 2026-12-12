@@ -17,3 +17,27 @@ The admitted `gnn-model-record/v1` must report compliance, clean extraction, dis
 Receipts use `gnn-execution-receipt/v1`. Successful runs identify the worker byte digest, source, record, selector, operation, reference, observed posterior, maximum absolute error, tolerance and observed runtime versions. The output digest binds the runtime object and returned posterior using sorted compact JSON encoded as UTF-8. Julia receipts also record available project and manifest hashes. Catalog-bound receipts carry the catalog file digest, model ID and core revision. The receipt path is replaced atomically. The same JSON is emitted to standard output.
 
 `verify` recomputes admission, input and worker identity, output digest and numerical agreement. It checks a saved receipt offline. A party who controls a receipt can recompute its digests. Execution authenticity requires retaining the trusted run log or independently rerunning the worker.
+
+## Controlled filter
+
+Use the observations selector with two zero-based reading indices and the
+actions selector with one zero-based action index. The operation computes one
+transition between observations for one latent-state factor, one observation
+modality and one control factor. It admits an explicit B tensor with ordered
+axes (next state, previous state, action). Each slice for a fixed previous
+state and action sums to one over next states. Adding a second reading only
+affects the second filtered posterior.
+
+The controlled operation records gnn-execution-receipt/v2 with operation
+categorical-controlled-filter. It records observations, actions, positional
+state labels, step-major expected and observed posteriors, and the largest
+absolute error across both steps. The output digest covers runtime identity
+and observed posteriors. The verifier separately recomputes selector, model,
+worker, label and analytical agreement against the supplied files and flags.
+
+For controlled filtering, give the catalog option a
+gnn-controlled-reference/v1 asset exported by gnn-models. It binds the source,
+reader and record, the selected readings and action, and their expected
+rational posteriors. The receipt includes the exact reference-file hash. For
+the single-observation operation the same option selects a
+gnn-model-catalog/v1 manifest.

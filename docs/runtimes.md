@@ -6,11 +6,25 @@ Install the executor with `uv tool install . --python 3.14`. Its installed inter
 
 ```sh
 uv venv --python 3.14 .venv-pymdp
-uv pip install --python .venv-pymdp/bin/python 'inferactively-pymdp==1.0.5' 'jax[cpu]==0.12.1'
+cpu_lock=src/gnn_execute/backends/pymdp-linux-cp314-x86_64.requirements.txt
+uv pip install --python .venv-pymdp/bin/python \
+  --require-hashes --only-binary :all: -r "$cpu_lock"
 gnn-execute run record.json --source model.md --catalog catalog.json --backend pymdp --observation 0 --runtime .venv-pymdp/bin/python --receipt pymdp.json
 ```
 
-The worker enables double precision, selects the CPU backend and calls PyMDP's single-step exact inference API with the full matrix, a one-hot observation and the initial prior. The native environment supplies the PyMDP and JAX dependencies.
+The [CPU lock](../src/gnn_execute/backends/pymdp-linux-cp314-x86_64.requirements.txt)
+targets CPython 3.14 on glibc Linux x86-64. It records 29 exact package versions
+from the installed scientific environment used for the measurements on
+CPython 3.14.10. The [runtime evidence](../evidence/pymdp-cpu-lock.json) pairs
+each official PyPI wheel digest with a check of its wheel RECORD hashes against
+the installed files. It also binds the lock and the two measured PyMDP receipts.
+The same lock file is included in the executor wheel. This scientific
+interpreter can serve either supported executor interpreter.
+
+The worker enables double precision and selects the CPU backend. It calls
+PyMDP's exact categorical update with the full matrix, a one-hot observation
+and the initial prior. Controlled filtering adds PyMDP's native transition
+prediction before the final categorical update.
 
 ## RxInfer
 
