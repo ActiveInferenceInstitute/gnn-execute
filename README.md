@@ -1,12 +1,28 @@
 # gnn-execute
 
-Run a single categorical observation update on a source-bound Generalized Notation Notation model using native PyMDP or RxInfer. The runner checks the resulting posterior against a finite Bayes calculation and writes an evidence receipt. Scientific packages run in separate processes.
+Run a categorical observation update or a controlled filter on a source-bound Generalized Notation Notation model using native PyMDP or RxInfer. The runner checks the resulting posterior against a finite Bayes calculation and writes an evidence receipt. Scientific packages run in separate processes.
+
+## Install a release
+
+Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access
+to [the repository releases](https://github.com/ActiveInferenceInstitute/gnn-execute/releases).
+These commands select the latest published release. You can set the tag to
+any published release listed for the repository. The [runtime guide](docs/runtimes.md)
+gives the source installation command for a checkout.
+
+```sh
+repo=ActiveInferenceInstitute/gnn-execute
+tag="$(gh release view --repo "$repo" --json tagName --jq .tagName)"
+downloads="$(mktemp -d)"
+gh release download "$tag" --repo "$repo" --pattern 'gnn_execute-*-py3-none-any.whl' --dir "$downloads"
+uv tool install --python 3.14 --no-index "$downloads"/gnn_execute-*-py3-none-any.whl
+```
 
 The repository includes an [asymmetric three-outcome example](examples/asymmetric_observation.gnn.md) and its [upstream-generated record](examples/asymmetric_observation.record.json). Its observation-zero posterior is two thirds and one third.
 
 ## Quick start
 
-Install this repository with `uv tool install .` on Linux and Python 3.14 or newer. From an installed sibling `gnn-models` catalog, export the example as follows.
+Install [gnn-models](https://github.com/ActiveInferenceInstitute/gnn-models#install-a-release) to export the exact catalog inputs and plan an update.
 
 ```sh
 gnn-models source two_state_bistable > model.md
@@ -36,4 +52,6 @@ while the first posterior retains its value.
 
 [Controlled operation and receipt fields](docs/contract.md#controlled-filter) ·
 [Native qualification and archived replay](evidence/README.md) ·
-[Attribution](NOTICE)
+[Citation](CITATION.cff) · [Attribution](NOTICE)
+
+[Contributing](https://github.com/ActiveInferenceInstitute/.github/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/ActiveInferenceInstitute/.github/blob/main/SECURITY.md)
