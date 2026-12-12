@@ -90,13 +90,17 @@ class ExecutionTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 loads(raw)
 
-    def test_saved_pymdp_probe_matches_checked_source_and_current_worker(self):
+    def test_legacy_pymdp_probe_requires_the_archived_executor(self):
         path = (
             Path(__file__).resolve().parents[1]
             / "evidence"
             / "pymdp-asymmetric-observation.json"
         )
-        verify(loads(path.read_bytes()), self.planned()[0])
+        legacy = loads(path.read_bytes())
+        latest, _ = self.planned()
+        self.assertEqual(legacy["worker_sha256"], latest["worker_sha256"])
+        with self.assertRaisesRegex(ValueError, "executor_version"):
+            verify(legacy, latest)
 
     def test_catalog_must_bind_same_pair(self):
         cat = self.root / "catalog.json"

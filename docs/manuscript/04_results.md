@@ -13,3 +13,12 @@ For the noisy binary readout, PyMDP returned $(0.8, 0.20000000000000004)$ and Rx
 ![Initial posterior probabilities for every state in the two catalog measurements. Marker shape identifies the rational reference, PyMDP or RxInfer. Vertical offsets separate overlapping probabilities. Horizontal position encodes the inferred probability. State and observation numbering begins at zero.](figures/posterior-agreement.png)
 
 The factorized catalog model contains two state factors and two observation modalities. Both backend requests were refused by the same admission rule. Each refusal records the input digests and the reason for the decision. The native worker starts only for an admitted case.
+
+The controlled extension tested two actions with the same readings (zero
+followed by two). Both native engines returned the first posterior $(2/3,1/3)$
+within the stated tolerance. The second posterior was $(11/39,28/39)$ for
+action zero and $(11/144,133/144)$ for action one. Across the four engine-action
+runs the maximum absolute error was at most $1.12 \times 10^{-16}$.
+PyMDP used native transition prediction and exact categorical updates. RxInfer
+passed the first filtered posterior to a second graph with a transition and
+the second observation.

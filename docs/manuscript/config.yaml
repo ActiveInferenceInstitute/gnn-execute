@@ -9,3 +9,14 @@ evidence:
   - evidence/rxinfer-simple-mdp.json
   - evidence/rxinfer-asymmetric-observation.json
   - evidence/rxinfer-factorized-posterior.json
+  - examples/controlled_observation.gnn.md
+  - examples/controlled_observation.record.json
+  - examples/controlled_observation.reference.json
+  - evidence/pymdp-controlled-action-0.json
+  - evidence/pymdp-controlled-action-1.json
+  - evidence/rxinfer-controlled-action-0.json
+  - evidence/rxinfer-controlled-action-1.json
+  - evidence/pymdp-cpu-lock.json
+  - src/gnn_execute/backends/pymdp-linux-cp314-x86_64.requirements.txt
+  - src/gnn_execute/backends/pymdp_controlled.py
+  - src/gnn_execute/backends/rxinfer_controlled.jl

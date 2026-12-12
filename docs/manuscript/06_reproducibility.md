@@ -21,3 +21,14 @@ gnn-execute run examples/asymmetric_observation.record.json \
 ```
 
 For the Julia measurement of the same probe, use `--backend rxinfer`, supply the Julia executable and select a separate receipt path. The scientific Python and Julia installations may live outside the host environment. The Julia manifest records all resolved package versions. The Python receipt identifies the Python, PyMDP and JAX versions observed by the worker. The test suite includes an asymmetric native probe enabled by environment variables and a fast host-only suite. Changing the scientific packages, source bytes or extraction version produces a distinct qualification experiment.
+
+The controlled study uses the checked source and record in the examples
+directory. To reproduce either backend, use the controlled observation command
+from the project guide and select action zero or action one. The evidence
+directory documents the four native receipts and the wheel hashes needed to
+verify the archived initial-observation receipts.
+
+The new PyMDP study retains the exact Linux CPU dependency closure and compares
+the installed files with the corresponding official wheel records. The native
+interpreter used Python 3.14.10. The Julia project and manifest identify the
+RxInfer study environment.

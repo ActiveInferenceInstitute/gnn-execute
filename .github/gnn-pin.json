@@ -5,6 +5,7 @@
   "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
   "recorded": "2026-12-11",
   "spec_files": [
-    "examples/asymmetric_observation.gnn.md"
+    "examples/asymmetric_observation.gnn.md",
+    "examples/controlled_observation.gnn.md"
   ]
 }
