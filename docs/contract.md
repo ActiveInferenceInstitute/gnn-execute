@@ -14,6 +14,12 @@ The admitted `gnn-model-record/v1` must report compliance, clean extraction, dis
 | unavailable | 3 | The requested executable, project or scientific import was absent. |
 | failed | 4 | The runtime failed, timed out, returned invalid output or disagreed with the baseline. |
 
+The CLI exit codes above describe the overall request. When a worker exits
+with a nonzero code, the receipt preserves that worker code in `exit_code`
+and records its diagnostic in `detail`. A worker uses 69 to signal an
+unavailable dependency. Other nonzero worker codes indicate failure. If the
+executable itself is missing, the receipt has no worker exit code.
+
 Receipts use `gnn-execution-receipt/v1`. Successful runs identify the worker byte digest, source, record, selector, operation, reference, observed posterior, maximum absolute error, tolerance and observed runtime versions. The output digest binds the runtime object and returned posterior using sorted compact JSON encoded as UTF-8. Julia receipts also record available project and manifest hashes. Catalog-bound receipts carry the catalog file digest, model ID and core revision. The receipt path is replaced atomically. The same JSON is emitted to standard output.
 
 `verify` recomputes admission, input and worker identity, output digest and numerical agreement. It checks a saved receipt offline. A party who controls a receipt can recompute its digests. Execution authenticity requires retaining the trusted run log or independently rerunning the worker.

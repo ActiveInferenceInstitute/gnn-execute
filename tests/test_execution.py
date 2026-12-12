@@ -128,8 +128,17 @@ class ExecutionTests(unittest.TestCase):
         planned, problem = self.planned()
         unavailable = run(planned, problem, executable=str(self.root / "absent"))
         self.assertEqual(unavailable["status"], "unavailable")
-        failed = run(planned, problem, executable="/bin/false")
-        self.assertEqual(failed["status"], "failed")
+        self.assertNotIn("exit_code", unavailable)
+
+        for code, status in ((23, "failed"), (69, "unavailable")):
+            with self.subTest(exit_code=code):
+                worker = self.root / f"worker-{code}"
+                worker.write_text(f"#!/bin/sh\necho 'worker diagnostic' >&2\nexit {code}\n")
+                worker.chmod(worker.stat().st_mode | stat.S_IXUSR)
+                receipt = run(planned, problem, executable=str(worker))
+                self.assertEqual(receipt["status"], status)
+                self.assertEqual(receipt["exit_code"], code)
+                self.assertEqual(receipt["detail"], "worker diagnostic")
 
     def test_receipt_and_verify_reject_corruption(self):
         planned, problem = self.planned()
