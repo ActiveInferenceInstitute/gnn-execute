@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1060" viewBox="0 0 1000 1060" role="img" aria-labelledby="title">
 <title id="title">GNN Execute    /    Native inference · Condition, then predict</title>
-<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#F1F5F5"/>
-<rect x="0" y="0" width="1000" height="164" rx="0" fill="#10283D"/>
-<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#61E1CA">GNN EXECUTE    /    NATIVE INFERENCE</text>
-<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#FFFFFF">02 / 04</text>
-<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#FFFFFF">Condition, then predict</text>
-<text x="50" y="226" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#3962BA">STATE 0    /    LEFT</text>
-<text x="950" y="226" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="end" fill="#A3411D">STATE 1    /    RIGHT</text>
-<text x="50" y="313" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#10283D">Prior</text>
-<text x="950" y="313" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#10283D">1/4    /    3/4</text>
-<rect x="50" y="332" width="900" height="40" rx="0" fill="#FFBC62"/>
-<rect x="50" y="332" width="225" height="40" rx="0" fill="#3962BA"/>
-<text x="50" y="468" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#10283D">After reading 0</text>
-<text x="950" y="468" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#10283D">2/3    /    1/3</text>
-<rect x="50" y="487" width="900" height="40" rx="0" fill="#FFBC62"/>
-<rect x="50" y="487" width="600" height="40" rx="0" fill="#3962BA"/>
-<text x="50" y="623" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#10283D">Predict with control 0</text>
-<text x="950" y="623" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#10283D">11/15    /    4/15</text>
-<rect x="50" y="642" width="900" height="40" rx="0" fill="#FFBC62"/>
-<rect x="50" y="642" width="660" height="40" rx="0" fill="#3962BA"/>
-<text x="50" y="778" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#10283D">Predict with control 1</text>
-<text x="950" y="778" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#10283D">11/30    /    19/30</text>
-<rect x="50" y="797" width="900" height="40" rx="0" fill="#FFBC62"/>
-<rect x="50" y="797" width="330" height="40" rx="0" fill="#3962BA"/>
-<path d="M50 907 L950 907" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#3962BA">Both predictions start from the same posterior.</text>
-<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#41576B">The action selects a slice of the transition tensor.</text>
+<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#f8f8f8"/>
+<rect x="0" y="0" width="1000" height="164" rx="0" fill="#141414"/>
+<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#f3f3f3">GNN EXECUTE    /    NATIVE INFERENCE</text>
+<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#ffffff">02 / 04</text>
+<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#ffffff">Condition, then predict</text>
+<text x="50" y="226" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#333333">STATE 0    /    LEFT</text>
+<text x="950" y="226" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="end" fill="#676767">STATE 1    /    RIGHT</text>
+<text x="50" y="313" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#141414">Prior</text>
+<text x="950" y="313" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#141414">1/4    /    3/4</text>
+<rect x="50" y="332" width="900" height="40" rx="0" fill="#a8a8a8"/>
+<rect x="50" y="332" width="225" height="40" rx="0" fill="#333333"/>
+<text x="50" y="468" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#141414">After reading 0</text>
+<text x="950" y="468" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#141414">2/3    /    1/3</text>
+<rect x="50" y="487" width="900" height="40" rx="0" fill="#a8a8a8"/>
+<rect x="50" y="487" width="600" height="40" rx="0" fill="#333333"/>
+<text x="50" y="623" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#141414">Predict with control 0</text>
+<text x="950" y="623" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#141414">11/15    /    4/15</text>
+<rect x="50" y="642" width="900" height="40" rx="0" fill="#a8a8a8"/>
+<rect x="50" y="642" width="660" height="40" rx="0" fill="#333333"/>
+<text x="50" y="778" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#141414">Predict with control 1</text>
+<text x="950" y="778" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#141414">11/30    /    19/30</text>
+<rect x="50" y="797" width="900" height="40" rx="0" fill="#a8a8a8"/>
+<rect x="50" y="797" width="330" height="40" rx="0" fill="#333333"/>
+<path d="M50 907 L950 907" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#333333">Both predictions start from the same posterior.</text>
+<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#505050">The action selects a slice of the transition tensor.</text>
 </svg>
