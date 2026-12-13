@@ -1,5 +1,7 @@
 title: "Verifying native categorical inference across Generalized Notation Notation model boundaries"
-author: "Active Inference Institute"
+author: Daniel Ari Friedman
+affiliation: Active Inference Institute
+orcid: "0000-0001-6232-9096"
 evidence:
   - evidence/pymdp-two-state-bistable.json
   - evidence/pymdp-simple-mdp.json
