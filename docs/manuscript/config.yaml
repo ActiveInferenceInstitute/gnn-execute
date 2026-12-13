@@ -20,3 +20,19 @@ evidence:
   - src/gnn_execute/backends/pymdp-linux-cp314-x86_64.requirements.txt
   - src/gnn_execute/backends/pymdp_controlled.py
   - src/gnn_execute/backends/rxinfer_controlled.jl
+  - scripts/illustrate.py
+front_matter:
+  - image: figures/cover.svg
+    alt: Probability of state zero diverges under the two controls after a common first posterior of two thirds.
+  - image: figures/likelihood.svg
+    heading: Likelihood orientation
+    alt: Three possible readings occupy the rows of a two-state likelihood. Each column is normalized.
+  - image: figures/filter.svg
+    heading: From filtering to prediction
+    alt: After reading zero, transition slices predict state zero with probabilities eleven fifteenths and eleven thirtieths.
+  - image: figures/contrast.svg
+    heading: A common second reading
+    alt: Reading two favors state one in both branches. The probability of state zero remains higher under control zero.
+  - image: figures/receipts.svg
+    heading: Native engine agreement
+    alt: Ten measurements pass. Each engine also has a recorded refusal for the unsupported factorized model.
