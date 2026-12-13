@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1060" viewBox="0 0 1000 1060" role="img" aria-labelledby="title">
 <title id="title">GNN Execute    /    Native inference · How far apart are the posteriors?</title>
-<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#F1F5F5"/>
-<rect x="0" y="0" width="1000" height="164" rx="0" fill="#10283D"/>
-<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#61E1CA">GNN EXECUTE    /    NATIVE INFERENCE</text>
-<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#FFFFFF">03 / 04</text>
-<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#FFFFFF">How far apart are the posteriors?</text>
-<text x="50" y="274" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#10283D">Reading 2 after control 0</text>
-<text x="950" y="274" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#10283D">11/39    /    28/39</text>
-<rect x="50" y="293" width="900" height="40" rx="0" fill="#FFBC62"/>
-<rect x="50" y="293" width="253.846" height="40" rx="0" fill="#3962BA"/>
-<text x="50" y="438" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#10283D">Reading 2 after control 1</text>
-<text x="950" y="438" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#10283D">11/144    /    133/144</text>
-<rect x="50" y="457" width="900" height="40" rx="0" fill="#FFBC62"/>
-<rect x="50" y="457" width="68.75" height="40" rx="0" fill="#3962BA"/>
-<path d="M50 562 L950 562" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="642" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#41576B">DIFFERENCE IN STATE 0 PROBABILITY</text>
-<text x="50" y="750" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" text-anchor="start" fill="#3962BA">20.57 percentage points</text>
-<text x="50" y="832" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="400" text-anchor="start" fill="#10283D">Control 0 minus control 1     =     385/1872</text>
-<path d="M50 907 L950 907" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#3962BA">Blue shows state 0. Gold shows state 1.</text>
-<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#41576B">This is a filtering contrast under fixed observations.</text>
+<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#f8f8f8"/>
+<rect x="0" y="0" width="1000" height="164" rx="0" fill="#141414"/>
+<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#f3f3f3">GNN EXECUTE    /    NATIVE INFERENCE</text>
+<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#ffffff">03 / 04</text>
+<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#ffffff">How far apart are the posteriors?</text>
+<text x="50" y="274" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#141414">Reading 2 after control 0</text>
+<text x="950" y="274" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#141414">11/39    /    28/39</text>
+<rect x="50" y="293" width="900" height="40" rx="0" fill="#a8a8a8"/>
+<rect x="50" y="293" width="253.846" height="40" rx="0" fill="#333333"/>
+<text x="50" y="438" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#141414">Reading 2 after control 1</text>
+<text x="950" y="438" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#141414">11/144    /    133/144</text>
+<rect x="50" y="457" width="900" height="40" rx="0" fill="#a8a8a8"/>
+<rect x="50" y="457" width="68.75" height="40" rx="0" fill="#333333"/>
+<path d="M50 562 L950 562" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="642" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#505050">DIFFERENCE IN STATE 0 PROBABILITY</text>
+<text x="50" y="750" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" text-anchor="start" fill="#333333">20.57 percentage points</text>
+<text x="50" y="832" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="400" text-anchor="start" fill="#141414">Control 0 minus control 1     =     385/1872</text>
+<path d="M50 907 L950 907" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#333333">The dark segment gives state 0. The light segment gives state 1.</text>
+<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#505050">This is a filtering contrast under fixed observations.</text>
 </svg>
