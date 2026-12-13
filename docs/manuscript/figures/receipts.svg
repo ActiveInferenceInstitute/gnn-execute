@@ -1,37 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1060" viewBox="0 0 1000 1060" role="img" aria-labelledby="title">
 <title id="title">GNN Execute    /    Native inference · Where agreement stops</title>
-<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#F1F5F5"/>
-<rect x="0" y="0" width="1000" height="164" rx="0" fill="#10283D"/>
-<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#61E1CA">GNN EXECUTE    /    NATIVE INFERENCE</text>
-<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#FFFFFF">04 / 04</text>
-<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#FFFFFF">Where agreement stops</text>
-<text x="50" y="245" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#41576B">MAXIMUM ABSOLUTE ERROR</text>
-<text x="630" y="245" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="end" fill="#3962BA">PyMDP</text>
-<text x="950" y="245" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="end" fill="#3962BA">RxInfer</text>
-<text x="50" y="331" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#10283D">Binary</text>
-<text x="630" y="331" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">2.78e-17</text>
-<text x="950" y="331" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">0</text>
-<path d="M50 366 L950 366" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="431" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#10283D">Observable</text>
-<text x="630" y="431" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">6.66e-16</text>
-<text x="950" y="431" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">1.2e-11</text>
-<path d="M50 466 L950 466" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="531" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#10283D">Asymmetric</text>
-<text x="630" y="531" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">1.11e-16</text>
-<text x="950" y="531" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">1.11e-16</text>
-<path d="M50 566 L950 566" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="631" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#10283D">Control 0</text>
-<text x="630" y="631" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">1.11e-16</text>
-<text x="950" y="631" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">1.11e-16</text>
-<path d="M50 666 L950 666" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="731" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#10283D">Control 1</text>
-<text x="630" y="731" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">1.11e-16</text>
-<text x="950" y="731" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#3962BA">1.11e-16</text>
-<path d="M50 766 L950 766" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="831" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#10283D">Two factors</text>
-<text x="630" y="831" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#A3411D">Refused</text>
-<text x="950" y="831" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#A3411D">Refused</text>
-<path d="M50 907 L950 907" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#3962BA">All 10 admitted measurements pass at tolerance 1e-8.</text>
-<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#41576B">Two requests fail admission before either engine runs.</text>
+<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#f8f8f8"/>
+<rect x="0" y="0" width="1000" height="164" rx="0" fill="#141414"/>
+<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#f3f3f3">GNN EXECUTE    /    NATIVE INFERENCE</text>
+<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#ffffff">04 / 04</text>
+<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#ffffff">Where agreement stops</text>
+<text x="50" y="245" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#505050">MAXIMUM ABSOLUTE ERROR</text>
+<text x="630" y="245" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="end" fill="#333333">PyMDP</text>
+<text x="950" y="245" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="end" fill="#333333">RxInfer</text>
+<text x="50" y="331" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#141414">Binary</text>
+<text x="630" y="331" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">2.78e-17</text>
+<text x="950" y="331" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">0</text>
+<path d="M50 366 L950 366" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="431" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#141414">Observable</text>
+<text x="630" y="431" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">6.66e-16</text>
+<text x="950" y="431" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">1.2e-11</text>
+<path d="M50 466 L950 466" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="531" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#141414">Asymmetric</text>
+<text x="630" y="531" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">1.11e-16</text>
+<text x="950" y="531" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">1.11e-16</text>
+<path d="M50 566 L950 566" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="631" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#141414">Control 0</text>
+<text x="630" y="631" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">1.11e-16</text>
+<text x="950" y="631" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">1.11e-16</text>
+<path d="M50 666 L950 666" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="731" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#141414">Control 1</text>
+<text x="630" y="731" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">1.11e-16</text>
+<text x="950" y="731" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#333333">1.11e-16</text>
+<path d="M50 766 L950 766" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="831" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#141414">Two factors</text>
+<text x="630" y="831" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#676767">Refused</text>
+<text x="950" y="831" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="400" text-anchor="end" fill="#676767">Refused</text>
+<path d="M50 907 L950 907" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#333333">All 10 admitted measurements pass at tolerance 1e-8.</text>
+<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#505050">Two requests fail admission before either engine runs.</text>
 </svg>

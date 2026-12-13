@@ -2,11 +2,22 @@
 
 import argparse
 import json
+import re
 from fractions import Fraction as F
 from math import isclose
 from pathlib import Path
 
-from research_graphics import BLUE, GOLD, INK, MINT, MUTED, RUST, WHITE, Plate, publish
+from research_graphics import (
+    BLUE,
+    GOLD,
+    INK,
+    MINT,
+    MUTED,
+    RUST,
+    WHITE,
+    Plate as SourcePlate,
+    publish,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = (
@@ -18,6 +29,34 @@ CASES = (
     "factorized-posterior",
 )
 ENGINES = ("pymdp", "rxinfer")
+
+
+# Match the publisher's named inks without changing the shared graphics module.
+# Keep enough contrast for both white bar labels and dark cover backgrounds.
+_PRINT = {
+    "#294358": "#383838",
+    "#10283D": "#141414",
+    "#41576B": "#505050",
+    "#F1F5F5": "#f8f8f8",
+    "#FFFFFF": "#ffffff",
+    "#BACCD3": "#bcbcbc",
+    "#087564": "#292929",
+    "#FFBC62": "#a8a8a8",
+    "#61E1CA": "#f3f3f3",
+    "#3962BA": "#333333",
+    "#A3411D": "#676767",
+}
+
+
+class Plate(SourcePlate):
+    """Use neutral inks and fail on an unreviewed publisher palette."""
+
+    def svg(self):
+        return re.sub(
+            r"#[a-fA-F0-9]{6}\b",
+            lambda mark: _PRINT[mark[0].upper()],
+            super().svg(),
+        )
 
 
 def plate(title, n):
@@ -170,7 +209,7 @@ def draw(ref, records):
     p.text(50, 750, f"{float(change) * 100:.2f} percentage points", 52, BLUE, bold=True)
     p.text(50, 832, f"Control 0 minus control 1     =     {change}", 30)
     p.note(
-        "Blue shows state 0. Gold shows state 1.",
+        "The dark segment gives state 0. The light segment gives state 1.",
         "This is a filtering contrast under fixed observations.",
     )
 
