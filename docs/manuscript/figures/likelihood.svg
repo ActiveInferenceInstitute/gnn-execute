@@ -1,34 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1060" viewBox="0 0 1000 1060" role="img" aria-labelledby="title">
 <title id="title">GNN Execute    /    Native inference · Read down a state column</title>
-<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#F1F5F5"/>
-<rect x="0" y="0" width="1000" height="164" rx="0" fill="#10283D"/>
-<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#61E1CA">GNN EXECUTE    /    NATIVE INFERENCE</text>
-<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#FFFFFF">01 / 04</text>
-<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#FFFFFF">Read down a state column</text>
-<text x="450" y="251" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#3962BA">STATE 0</text>
-<text x="780" y="251" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#3962BA">STATE 1</text>
-<text x="50" y="381" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#10283D">Read 0</text>
-<rect x="291" y="291" width="318" height="163" rx="10" fill="#FFFFFF"/>
-<rect x="291" y="439" width="190.8" height="15" rx="0" fill="#3962BA"/>
-<text x="450" y="386" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#3962BA">0.6</text>
-<rect x="621" y="291" width="318" height="163" rx="10" fill="#FFFFFF"/>
-<rect x="621" y="439" width="31.8" height="15" rx="0" fill="#3962BA"/>
-<text x="780" y="386" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#3962BA">0.1</text>
-<text x="50" y="562" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="400" text-anchor="start" fill="#10283D">Read 1</text>
-<rect x="291" y="472" width="318" height="163" rx="10" fill="#FFFFFF"/>
-<rect x="291" y="620" width="95.4" height="15" rx="0" fill="#3962BA"/>
-<text x="450" y="567" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#3962BA">0.3</text>
-<rect x="621" y="472" width="318" height="163" rx="10" fill="#FFFFFF"/>
-<rect x="621" y="620" width="63.6" height="15" rx="0" fill="#3962BA"/>
-<text x="780" y="567" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#3962BA">0.2</text>
-<text x="50" y="743" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="400" text-anchor="start" fill="#10283D">Read 2</text>
-<rect x="291" y="653" width="318" height="163" rx="10" fill="#FFFFFF"/>
-<rect x="291" y="801" width="31.8" height="15" rx="0" fill="#3962BA"/>
-<text x="450" y="748" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#3962BA">0.1</text>
-<rect x="621" y="653" width="318" height="163" rx="10" fill="#FFFFFF"/>
-<rect x="621" y="801" width="222.6" height="15" rx="0" fill="#3962BA"/>
-<text x="780" y="748" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#3962BA">0.7</text>
-<path d="M50 907 L950 907" stroke="#BACCD3" stroke-width="2"/>
-<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#3962BA">Columns sum to one. Row zero supplies the likelihood.</text>
-<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#41576B">With prior (1/4, 3/4), the two joint masses are 3/20 and 3/40.</text>
+<rect x="0" y="0" width="1000" height="1060" rx="0" fill="#f8f8f8"/>
+<rect x="0" y="0" width="1000" height="164" rx="0" fill="#141414"/>
+<text x="50" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#f3f3f3">GNN EXECUTE    /    NATIVE INFERENCE</text>
+<text x="950" y="55" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" text-anchor="end" fill="#ffffff">01 / 04</text>
+<text x="48" y="125" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#ffffff">Read down a state column</text>
+<text x="450" y="251" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#333333">STATE 0</text>
+<text x="780" y="251" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#333333">STATE 1</text>
+<text x="50" y="381" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#141414">Read 0</text>
+<rect x="291" y="291" width="318" height="163" rx="10" fill="#ffffff"/>
+<rect x="291" y="439" width="190.8" height="15" rx="0" fill="#333333"/>
+<text x="450" y="386" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#333333">0.6</text>
+<rect x="621" y="291" width="318" height="163" rx="10" fill="#ffffff"/>
+<rect x="621" y="439" width="31.8" height="15" rx="0" fill="#333333"/>
+<text x="780" y="386" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#333333">0.1</text>
+<text x="50" y="562" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="400" text-anchor="start" fill="#141414">Read 1</text>
+<rect x="291" y="472" width="318" height="163" rx="10" fill="#ffffff"/>
+<rect x="291" y="620" width="95.4" height="15" rx="0" fill="#333333"/>
+<text x="450" y="567" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#333333">0.3</text>
+<rect x="621" y="472" width="318" height="163" rx="10" fill="#ffffff"/>
+<rect x="621" y="620" width="63.6" height="15" rx="0" fill="#333333"/>
+<text x="780" y="567" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#333333">0.2</text>
+<text x="50" y="743" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="400" text-anchor="start" fill="#141414">Read 2</text>
+<rect x="291" y="653" width="318" height="163" rx="10" fill="#ffffff"/>
+<rect x="291" y="801" width="31.8" height="15" rx="0" fill="#333333"/>
+<text x="450" y="748" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#333333">0.1</text>
+<rect x="621" y="653" width="318" height="163" rx="10" fill="#ffffff"/>
+<rect x="621" y="801" width="222.6" height="15" rx="0" fill="#333333"/>
+<text x="780" y="748" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700" text-anchor="middle" fill="#333333">0.7</text>
+<path d="M50 907 L950 907" stroke="#bcbcbc" stroke-width="2"/>
+<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#333333">Columns sum to one. Row zero supplies the likelihood.</text>
+<text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#505050">With prior (1/4, 3/4), the two joint masses are 3/20 and 3/40.</text>
 </svg>

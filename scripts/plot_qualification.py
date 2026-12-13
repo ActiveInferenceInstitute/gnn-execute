@@ -21,8 +21,8 @@ def main():
     }
     styles = {
         "Reference": ("#333333", "|", 0.20),
-        "PyMDP": ("#0068a1", "o", 0.0),
-        "RxInfer": ("#af4318", "^", -0.20),
+        "PyMDP": ("#151515", "o", 0.0),
+        "RxInfer": ("#757575", "^", -0.20),
     }
     plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
     fig, axes = plt.subplots(ncols=2, figsize=(8, 3.05), sharex=True)

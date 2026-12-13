@@ -2,7 +2,7 @@
 
 [Cover image](manuscript/figures/cover.svg) · [Manuscript](manuscript/README.md) · [Documentation](README.md)
 
-The first reading is shared. Only the supplied control changes. Blue denotes state zero throughout the paired bars.
+The first reading is shared. Only the supplied control changes. The dark segment on the left represents state zero throughout the paired bars. The lighter segment gives state one.
 
 | PDF page | Illustration | How to read it |
 | --- | --- | --- |
