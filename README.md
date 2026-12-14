@@ -64,7 +64,7 @@ The v1 operation uses the initial state prior and one likelihood row. The two-st
 
 - [Documentation and architecture](docs/README.md)
 - [Methods manuscript and replication evidence](docs/manuscript/README.md)
-- [Local test command](run.sh)
+- [Local qualification gate](AGENTS.md#qualify-a-change-locally)
 
 ## Controlled filtering
 

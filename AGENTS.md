@@ -4,9 +4,11 @@ Use the [checkout plan](README.md#inspect-a-plan-without-installing-a-scientific
 to separate input admission from native dispatch. Inspect the
 [contract](docs/contract.md) before changing any receipt or status.
 
-## Run the local checks
+## Qualify a change locally
 
-From the checkout root on Linux, use both supported interpreters.
+Run the local gate on the exact proposed commit before merging. From the
+checkout root on Linux, use both supported interpreters. Record the commit
+SHA, the Python versions and the result of each run with the review.
 
 ```sh
 PYTHON="$(uv python find 3.14)" ./run.sh
