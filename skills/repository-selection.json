@@ -1,52 +1,57 @@
 {
-  "schema": "aii-host-skill-bundle/v1",
+  "host_baseline": "c81da1deeab048297ba517e4b7e1872211fd9d7b",
   "host_repository": "ActiveInferenceInstitute/gnn-execute",
-  "host_baseline": "ba9f2d5da4ebd35bb7b42e69e5da49fac32ad7c1",
-  "skills_source": {
-    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
-    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
-  },
+  "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
     "aii-compare-inference",
+    "aii-qualify-gnn-native-execution",
     "aii-validate-gnn",
     "aii-validate-gnn-model-record"
   ],
   "selection": {
-    "repository": "ActiveInferenceInstitute/gnn-execute",
-    "revision": "3b26a3f93fe602fbca75062df69f22ed5569d2cc",
-    "url": "https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/docs/contract.md",
     "direct_skills": [
       "aii-compare-inference",
+      "aii-qualify-gnn-native-execution",
       "aii-validate-gnn-model-record"
     ],
     "prerequisite_skills": [
       "aii-validate-gnn"
     ],
+    "repository": "ActiveInferenceInstitute/gnn-execute",
+    "revision": "3b26a3f93fe602fbca75062df69f22ed5569d2cc",
     "routes": [
       {
-        "route_id": "gnn-execute-two-state-admission",
+        "qualification": "pass",
         "revision": "3b26a3f93fe602fbca75062df69f22ed5569d2cc",
-        "url": "https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/README.md",
+        "route_id": "gnn-execute-two-state-admission",
+        "run_ids": [
+          "gnn-two-state-admission-controls"
+        ],
         "runtime": "local",
         "skills": [
+          "aii-qualify-gnn-native-execution",
           "aii-validate-gnn-model-record",
           "aii-compare-inference"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/README.md"
       },
       {
-        "route_id": "repo-1493329985",
+        "qualification": "reference",
         "revision": "3b26a3f93fe602fbca75062df69f22ed5569d2cc",
-        "url": "https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/docs/contract.md",
+        "route_id": "repo-1493329985",
+        "run_ids": [],
         "runtime": null,
         "skills": [
           "aii-validate-gnn-model-record",
           "aii-compare-inference"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/docs/contract.md"
       }
-    ]
+    ],
+    "url": "https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/docs/contract.md"
+  },
+  "skills_source": {
+    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
