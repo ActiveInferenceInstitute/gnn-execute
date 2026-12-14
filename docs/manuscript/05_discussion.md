@@ -16,6 +16,6 @@ $$
 h(r_0)-h(r_1)=
 \frac{ab(r_0-r_1)}
 {[ar_0+b(1-r_0)][ar_1+b(1-r_1)]}.
-$$
+$$ {#eq:control-posterior-difference}
 
-Every row in this instrument is positive. The sign of the contrast is therefore the same for all three possible second readings, although their magnitudes differ. In particular, an agreement test run only at the crossing would fail to distinguish the two actions. This derivation complements the fixed-prior engine measurements. The prior sweep is an analytical check and introduces no additional runtime receipts.
+Every row in this instrument is positive. The sign of the contrast in [@eq:control-posterior-difference] is therefore the same for all three possible second readings, although their magnitudes differ. In particular, an agreement test run only at the crossing would fail to distinguish the two actions. This derivation complements the fixed-prior engine measurements. The prior sweep is an analytical check and introduces no additional runtime receipts.
