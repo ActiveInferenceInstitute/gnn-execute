@@ -5,24 +5,25 @@ Use this portable bundle to choose a procedure and record what its result suppor
 | Skill | Observable output | Role |
 | --- | --- | --- |
 | [Compare inference results](aii-compare-inference/SKILL.md) | Comparison table with input identity and tolerances | Task skill |
+| [Qualify GNN native execution](aii-qualify-gnn-native-execution/SKILL.md) | Plan bound to input identities and backend | Task skill |
 | [Validate a GNN model](aii-validate-gnn/SKILL.md) | Strict parser and type-check diagnostics | Prerequisite |
 | [Validate a GNN model record](aii-validate-gnn-model-record/SKILL.md) | JSON record or structured read error with the exact CLI exit status | Task skill |
 
 ## Choose a workflow
 
-- [gnn-execute-two-state-admission](https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/README.md) uses `local`. Catalogue status `reference`. Documentary route.
+- [gnn-execute-two-state-admission](https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/README.md) uses `local`. Catalogue status `pass`. Recorded run IDs `gnn-two-state-admission-controls`.
 - [repo-1493329985](https://github.com/ActiveInferenceInstitute/gnn-execute/blob/3b26a3f93fe602fbca75062df69f22ed5569d2cc/docs/contract.md) uses `unspecified runtime`. Catalogue status `reference`. Documentary route.
 
 The source links identify reviewed procedures. Check the runtime, input and revision listed by the route before using a retained check as evidence. Record a new observation separately.
 
 ## Install or refresh
 
-Use the [pinned Active Inference Skills source](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/tree/a51b4323f4aab07011948cb223203b9410a256e5) with Python 3.14 or 3.15. Set the source and destination to your checkouts. Review the dry run before installing in a project.
+Use the [pinned Active Inference Skills source](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/tree/bf2042e70430b9ec5787559c7fca26b87d3c15aa) with Python 3.14 or 3.15. Set the source and destination to your checkouts. Review the dry run before installing in a project.
 
 ```sh
 skills_source=/path/to/aii-active-inference-skills
 project=/path/to/agent-project
-test "$(git -C "$skills_source" rev-parse HEAD)" = "a51b4323f4aab07011948cb223203b9410a256e5" && \
+test "$(git -C "$skills_source" rev-parse HEAD)" = "bf2042e70430b9ec5787559c7fca26b87d3c15aa" && \
 PYTHONPATH="$skills_source/src" python3.14 -m aii_skills export \
   --target codex --out "$project" --repository ActiveInferenceInstitute/gnn-execute --dry-run
 ```
