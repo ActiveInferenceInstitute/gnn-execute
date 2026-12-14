@@ -2,13 +2,29 @@
 
 Run a categorical observation update or a controlled filter on a source-bound Generalized Notation Notation model using native PyMDP or RxInfer. The runner checks the resulting posterior against a finite Bayes calculation and writes an evidence receipt. Scientific packages run in separate processes.
 
+## Inspect a plan without installing a scientific worker
+
+From the checkout on Linux with uv and Python 3.14, run the asymmetric
+fixture. Its three observation rows and two state columns make an axis
+swap visible.
+
+```sh
+uv run --locked --python 3.14 gnn-execute plan examples/asymmetric_observation.record.json \
+  --source examples/asymmetric_observation.gnn.md --backend pymdp --observation 0
+```
+
+Look for a `planned` status and an `expected_posterior` near
+`[0.666667, 0.333333]`. The executor derives these probabilities locally.
+Only `run` invokes the selected engine. The [receipt contract](docs/contract.md)
+explains which inputs and worker identity a later verifier checks.
+
 ## Install a release
 
 Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access
 to [the repository releases](https://github.com/ActiveInferenceInstitute/gnn-execute/releases).
-These commands select the latest published release. You can set the tag to
-any published release listed for the repository. The [runtime guide](docs/runtimes.md)
-gives the source installation command for a checkout.
+The commands below select the latest wheel. To reproduce a study, set
+`tag` to its published tag before downloading. Keep the tag and the wheel
+digest with the result. Checkout examples use files from this repository.
 
 ```sh
 repo=ActiveInferenceInstitute/gnn-execute
@@ -18,11 +34,9 @@ gh release download "$tag" --repo "$repo" --pattern 'gnn_execute-*-py3-none-any.
 uv tool install --python 3.14 --no-index "$downloads"/gnn_execute-*-py3-none-any.whl
 ```
 
-The repository includes an [asymmetric three-outcome example](examples/asymmetric_observation.gnn.md) and its [upstream-generated record](examples/asymmetric_observation.record.json). Its observation-zero posterior is two thirds and one third.
-
 ## Quick start
 
-Install [gnn-models](https://github.com/ActiveInferenceInstitute/gnn-models#install-a-release) to export the exact catalog inputs and plan an update.
+Install [gnn-models](https://github.com/ActiveInferenceInstitute/gnn-models#install-a-release) alongside the executor. Use a fresh working directory to export the exact catalog inputs and plan a different update.
 
 ```sh
 gnn-models source two_state_bistable > model.md
@@ -31,7 +45,20 @@ gnn-models list > catalog.json
 gnn-execute plan record.json --source model.md --catalog catalog.json --backend pymdp --observation 0
 ```
 
-Provision the scientific interpreter in the [native runtime guide](docs/runtimes.md). Add `--runtime /path/to/python --receipt result.json` to the example and use `run` for native execution. Replace `run` by `verify` to recompute local identity and agreement for the receipt. Verification of catalog-bound receipts requires the identical catalog bytes.
+For native execution, follow the [runtime guide](docs/runtimes.md) and set
+`PYMDP_PYTHON` to that environment’s Python executable. Run these commands
+in the directory containing the three exports.
+
+```sh
+gnn-execute run record.json --source model.md --catalog catalog.json \
+  --backend pymdp --observation 0 --runtime "${PYMDP_PYTHON:?Set the worker interpreter}" --receipt result.json
+gnn-execute verify record.json --source model.md --catalog catalog.json \
+  --backend pymdp --observation 0 --receipt result.json
+```
+
+Check the `passed` receipt before interpreting the measured posterior.
+Verification checks the saved result against the same input bytes and
+worker identity without rerunning inference.
 
 The v1 operation uses the initial state prior and one likelihood row. The two-state example has a uniform prior and an observation-zero likelihood of 0.8 and 0.2 across its two states. The posterior is therefore 0.8 and 0.2.
 
@@ -49,6 +76,11 @@ while the first posterior retains its value.
       --source examples/controlled_observation.gnn.md \
       --catalog examples/controlled_observation.reference.json \
       --backend pymdp --observations 0 2 --actions 0
+
+For observations 0 and 2, action 0 gives a final posterior of
+`[11/39, 28/39]`. Repeat the plan with `--actions 1` to obtain
+`[11/144, 133/144]`. [Inspect both native receipts](evidence/README.md)
+and [compare the plotted results](https://github.com/ActiveInferenceInstitute/gnn-viz/blob/main/docs/verification.md#compare-the-retained-controlled-trials).
 
 [Controlled operation and receipt fields](docs/contract.md#controlled-filter) ·
 [Native qualification and archived replay](evidence/README.md) ·
