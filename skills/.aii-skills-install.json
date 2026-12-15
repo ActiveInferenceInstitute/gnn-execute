@@ -3,25 +3,25 @@
   "skills": {
     "aii-compare-inference": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "f1257a8eed5ce27ffa994a022f11818912e6e9e635054df1c18ec8372cbeff4e",
+      "SKILL.md": "d9df378f692cbc41bfead15becfcb1f1cf52ad8786196c659d100074aec1e25c",
       "references/pymdp-round-trip.md": "08f59693ed5f1a9c3a193715e009701b6f1872f0e0a85452ec1d45febf7a528a",
-      "references/rxinfer-coin-flip.md": "7db74f1a489b92b808d3faac076e63501737532873fc4fa2f43bd7161c4b7a59",
+      "references/rxinfer-coin-flip.md": "cf6356c8b72eb1b2dc666ec145b20c5ac285ed552362bec39683203f91fbc035",
       "references/transition-axes.md": "77c006fb0a16c6076bfa75bddd4d69e5a270d8bbdae60a4a2f4ac83d6a375437"
     },
     "aii-qualify-gnn-native-execution": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "8e1d0b1a90243577f8de83f81a5dde109a2f575bd75f8e8af44c445209ca856c",
-      "references/two-state-admission.md": "6f2f9e692df29484473a513e4a60f57ae965b50293a277f978718b4483d04c28"
+      "SKILL.md": "e5d9c6361b5cd432cb1b7be4d50f3d6351c9235208eab66e719675281e2a64ef",
+      "references/two-state-admission.md": "951d260edb033ba9b0e86dbceb8e391f71fccc7cc1fd35af9d9945a9afcf8407"
     },
     "aii-validate-gnn": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "ab4cbaf6dc80c89816df496d029748ee17c0994b79b445438e17b18af6e2f55d",
-      "references/standalone-validation.md": "16bcd0d832c9b9dd824cde0ace0d253c564e1b35ddd865c9bd378e4f71eaf88b"
+      "SKILL.md": "a42d52d955a46c034d47f1260768f06e2e76358669ca701dde90ba4a8d85e12a",
+      "references/standalone-validation.md": "c9d55ce5382c6748446a97ea867304efae1d798aad744e072ed69d4121ef3390"
     },
     "aii-validate-gnn-model-record": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "2fc7b615ac243ac0533e3690dbbebad911539a998e1783e0eaa77a64b00a4aa9",
-      "references/installed-reader.md": "d257d8afc107c1f52a01b4fdf34bea345d9e6ba413ec01f4b29bcb319c38662d"
+      "SKILL.md": "fafa93973730ec8a965b75c678694db3375bf385f84c1d0a881746d2de389927",
+      "references/installed-reader.md": "aee4d5e117256c946edb4143a6a32b21a4ea7d2a3fcf9bbd96230b7eda743184"
     }
   },
   "target": "portable"
