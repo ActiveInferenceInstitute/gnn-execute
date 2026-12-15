@@ -57,6 +57,17 @@ def catalog_identity(path: Path, source_sha: str, record_sha: str) -> dict:
     }
 
 
+def _selector_matches(actual: Any, expected: int | list[int]) -> bool:
+    """Match an admitted selector without equating JSON booleans or floats to indices."""
+    if isinstance(expected, list):
+        return (
+            isinstance(actual, list)
+            and all(type(index) is int for index in actual)
+            and actual == expected
+        )
+    return type(actual) is int and actual == expected
+
+
 def controlled_reference_identity(path: Path, receipt: dict, record: dict) -> dict:
     raw = path.read_bytes()
     reference = loads(raw)
@@ -85,9 +96,7 @@ def controlled_reference_identity(path: Path, receipt: dict, record: dict) -> di
         row for row in cases
         if isinstance(row, dict)
         and all(
-            isinstance(row.get(key), list)
-            and all(type(value) is int for value in row[key])
-            and row[key] == receipt[key]
+            _selector_matches(row.get(key), receipt[key])
             for key in ("observations", "actions")
         )
     ]
@@ -385,7 +394,14 @@ def verify(passed: Any, planned: dict, julia_project: Path | None = None) -> Non
     if ("catalog_sha256" in passed) != ("catalog_sha256" in planned):
         raise ValueError("supply the same catalog that was used for the receipt")
     for key, value in planned.items():
-        if key != "status" and passed.get(key) != value:
+        if key == "status":
+            continue
+        actual = passed.get(key)
+        if key in ("observation", "observations", "actions"):
+            matches = _selector_matches(actual, value)
+        else:
+            matches = actual == value
+        if not matches:
             raise ValueError(
                 f"receipt differs from current inputs or implementation at {key}"
             )
