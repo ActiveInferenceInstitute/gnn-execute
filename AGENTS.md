@@ -33,3 +33,15 @@ engine and retain new receipts separately before updating empirical claims.
 - Preserve [archived receipts](evidence/README.md) and use their original
   worker and catalog versions for historical replay. Keep manuscript
   regeneration separate from backend qualification.
+
+## Read the Institute readiness results
+
+The executor invokes selected workers from a local command. A receipt reader can pass its own checks without having exercised either native worker.
+
+The [readiness manifest](.aii/readiness.json) declares the Python library
+tier because the package does not operate a persistent HTTP service.
+Its baseline identifies the default commit examined before adoption.
+Keep the local commands above as the project checks. Record the candidate
+commit, interpreter, command, exit status, executed tests and skips together.
+A missing hosted check stays missing in the Institute report. The manifest
+grants no waivers and publishes no status.
