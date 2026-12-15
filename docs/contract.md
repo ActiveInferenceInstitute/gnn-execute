@@ -24,6 +24,18 @@ Receipts use `gnn-execution-receipt/v1`. Successful runs identify the worker byt
 
 `verify` recomputes admission, input and worker identity, output digest and numerical agreement. It checks a saved receipt offline. A party who controls a receipt can recompute its digests. Execution authenticity requires retaining the trusted run log or independently rerunning the worker.
 
+The saved selector must have the same integer indices as the CLI request.
+For a single reading, `observation` is an integer. Controlled receipts carry
+integer arrays in `observations` and `actions`. For example, `[true]` and
+`[1.0]` both fail verification against action `[1]` with exit code 4.
+Controlled reference cases follow the same integer rule at admission.
+This check leaves posterior tolerances unchanged.
+
+Verify the receipt against the source, record and requested indices before
+passing it to [gnn-viz](https://github.com/ActiveInferenceInstitute/gnn-viz/blob/main/docs/formats.md).
+The viewer checks the supplied controlled data, output digest and numerical
+agreement. The viewer alone cannot identify which action was requested.
+
 ## Controlled filter
 
 Use the observations selector with two zero-based reading indices and the

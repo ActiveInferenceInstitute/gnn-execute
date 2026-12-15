@@ -8,7 +8,7 @@ import stat
 import tempfile
 import time
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from gnn_execute.cli import main
@@ -170,6 +170,13 @@ class ExecutionTests(unittest.TestCase):
             self.assertEqual(main(["run", *options, "--runtime", str(worker)]), 0)
             self.assertEqual(main(["verify", *options]), 0)
         receipt = json.loads(receipt_file.read_text())
+        for value in (False, 0.0):
+            with self.subTest(observation=value):
+                receipt_file.write_text(json.dumps({**receipt, "observation": value}))
+                error = io.StringIO()
+                with redirect_stderr(error), redirect_stdout(io.StringIO()):
+                    self.assertEqual(main(["verify", *options]), 4)
+                self.assertIn("observation", error.getvalue())
         for key, value in [
             ("posterior", [1, 0]),
             ("output_sha256", "wrong"),
