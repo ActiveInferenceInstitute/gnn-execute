@@ -21,7 +21,7 @@ Keep the recorded scope at planned admission if a native worker is unavailable. 
 
 ## First check
 
-Open the [worked case](references/two-state-admission.md) for the positive, nearby, and rejected inputs.
+Use the [two-state admission case](references/two-state-admission.md). Return the admitted observation and source binding alongside the analytic result. If the receipt reports observation one while the request selected observation zero, keep the valid execution record with its own scope and do not compare it to observation zero. An unavailable worker leaves the posterior calculation as an independent expectation.
 
 ## Inputs
 
