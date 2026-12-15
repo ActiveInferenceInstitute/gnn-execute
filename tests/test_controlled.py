@@ -55,6 +55,33 @@ class ControlledTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "actions"):
                         verify(receipt, other)
 
+    def test_verify_rejects_numerically_equal_noninteger_selectors(self):
+        receipt = loads((ROOT / "evidence/pymdp-controlled-action-1.json").read_bytes())
+        planned, _ = controlled_plan("pymdp", 1)
+        verify(receipt, planned)
+        for field, value in (
+            ("actions", [True]),
+            ("actions", [1.0]),
+            ("observations", [False, 2]),
+            ("observations", [0, 2.0]),
+        ):
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, field):
+                verify({**receipt, field: value}, planned)
+
+    def test_reference_case_requires_integer_selectors(self):
+        reference = loads(REFERENCE.read_bytes())
+        for field, value in (("actions", [False]), ("observations", [0, 2.0])):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "reference.json"
+                case = {**reference["cases"][0], field: value}
+                path.write_text(json.dumps({**reference, "cases": [case]}))
+                receipt, problem = plan(
+                    RECORD, SOURCE, "pymdp", None, catalog=path, observations=[0, 2], actions=[0]
+                )
+                self.assertIsNone(problem)
+                self.assertEqual(receipt["status"], "refused")
+                self.assertIn("matching selector", receipt["detail"])
+
     def test_invalid_axis_provenance_shape_and_action_are_refused(self):
         original = loads(RECORD.read_bytes())
         for patch in (
