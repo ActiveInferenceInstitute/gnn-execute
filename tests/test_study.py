@@ -1,6 +1,8 @@
 """Small audited graph, independent of the numerical worker installations."""
 
 import copy
+import math
+import sys
 import unittest
 from types import SimpleNamespace
 
@@ -129,6 +131,123 @@ class StudyTests(unittest.TestCase):
             self.assertEqual(observed, counts)
             self.assertEqual(stats["delta"], 0.5)
             self.assertAlmostEqual(stats["se"], 0.5)
+
+    def test_paired_standard_error_at_extreme_scales(self):
+        self.ops.decide = lambda y, p, a: a
+        self.ops.score = lambda s, a, p: dict(
+            score=(2 * s["secret"] - 1) * p["offset"] if a == "read" else 0.0,
+            recovery=0,
+        )
+        for scale in (1.5, 1.5e308, 5e-324):
+            with self.subTest(scale=scale):
+                self.plan["parameters"]["offset"] = scale
+                receipt = execute(self.plan, self.ops)
+                stats = receipt["phases"]["development"]["summary"]
+                self.assertEqual((stats["delta"], stats["se"]), (0, scale))
+                self.assertEqual(
+                    (stats["favorable"], stats["adverse"], stats["ties"]), (1, 1, 0)
+                )
+
+    def test_standard_error_rounds_at_normal_midpoints(self):
+        self.ops.generate = lambda n, p: dict(secret=n % 4)
+        self.ops.decide = lambda y, p, a: a
+        tiny = math.ulp(0.0)
+        # Three equal differences and one outlier give SE = their separation / 4.
+        for common, adjustment, expected in (
+            (tiny, 2**-51, 1.0),
+            (0, 2**-51, 1.0),
+            (-tiny, 2**-51, math.nextafter(1.0, math.inf)),
+            (0, 3 * 2**-51, 1.0 + 2**-51),
+        ):
+            with self.subTest(common=common, adjustment=adjustment):
+                pairs = ((0, common),) * 3 + ((-adjustment, 4),)
+                self.ops.score = lambda s, a, p: dict(
+                    score=pairs[s["secret"]][a == "read"], recovery=0
+                )
+                stats = execute(self.plan, self.ops)["phases"]["mechanism"]["summary"]
+                self.assertEqual(stats["se"], expected)
+
+    def test_standard_error_rounds_at_subnormal_midpoints(self):
+        self.ops.decide = lambda y, p, a: a
+        tiny = math.ulp(0.0)
+        minimum = sys.float_info.min
+        # One zero difference and one nonzero difference give SE = half its magnitude.
+        for baseline, proposal, expected in (
+            (0, -tiny, 0.0),
+            (-tiny, 2 * tiny, 2 * tiny),
+            (tiny - minimum, minimum, minimum),
+        ):
+            with self.subTest(baseline=baseline, proposal=proposal):
+                self.ops.score = lambda s, a, p: dict(
+                    score=(proposal if a == "read" else baseline) if s["secret"] else 0,
+                    recovery=0,
+                )
+                stats = execute(self.plan, self.ops)["phases"]["development"]["summary"]
+                self.assertEqual(stats["se"].hex(), expected.hex())
+                delta = math.copysign(expected, proposal - baseline)
+                self.assertEqual(stats["delta"].hex(), delta.hex())
+
+    def test_wide_integer_scores_keep_exact_arm_means_and_paired_gap(self):
+        anchor = 10**309
+        self.ops.decide = lambda y, p, a: a
+        self.ops.score = lambda s, a, p: dict(
+            score=anchor + 2 * s["secret"] + (a == "read"), recovery=0
+        )
+        for baseline, proposal, gap in (("zero", "read", 1), ("read", "zero", -1)):
+            for direction in ("min", "max"):
+                with self.subTest(baseline=baseline, direction=direction):
+                    self.ops.SPEC.update(
+                        baseline=baseline, proposal=proposal, direction=direction
+                    )
+                    receipt = execute(self.plan, self.ops)
+                    stats = receipt["phases"]["development"]["summary"]
+                    self.assertEqual((stats["delta"], stats["se"]), (gap, 0.0))
+                    self.assertEqual(stats["means"]["zero"]["score"], anchor + 1)
+                    self.assertEqual(stats["means"]["read"]["score"], anchor + 2)
+                    favors_proposal = (gap > 0) == (direction == "max")
+                    self.assertEqual(
+                        (stats["favorable"], stats["adverse"], stats["ties"]),
+                        (2, 0, 0) if favors_proposal else (0, 2, 0),
+                    )
+                    self.assertEqual(
+                        encode(execute(self.plan, self.ops, receipt)), encode(receipt)
+                    )
+
+    def test_integral_contrast_digit_limit_on_run_and_replay(self):
+        digits = min(4300, sys.get_int_max_str_digits() or 4300)
+        half = 5 * 10 ** (digits - 1)
+        proposal = half - 1
+        self.ops.decide = lambda y, p, a: a
+        self.ops.score = lambda s, a, p: dict(
+            score=proposal if a == "read" else -half, recovery=0
+        )
+        receipt = execute(self.plan, self.ops)
+        stats = receipt["phases"]["development"]["summary"]
+        self.assertEqual((stats["delta"], stats["se"]), (2 * half - 1, 0.0))
+        self.assertEqual(encode(execute(self.plan, self.ops, receipt)), encode(receipt))
+
+        proposal += 1
+        for phase in receipt["phases"].values():
+            for row in phase["rows"]:
+                row["arms"]["read"]["score"] = proposal
+        for previous in (None, receipt):
+            with self.subTest(replay=previous is not None), self.assertRaisesRegex(
+                ValueError,
+                f"paired contrast exceeds the {digits}-digit JSON integer limit",
+            ):
+                execute(self.plan, self.ops, previous)
+
+    def test_refuses_nonintegral_means_outside_float_range(self):
+        anchor = 10**309
+        self.ops.decide = lambda y, p, a: a
+        for case, score in (
+            ("contrast", lambda s, a: -anchor if a == "zero" else 0.5),
+            ("arm mean", lambda s, a: anchor + (s["secret"] if a == "read" else 0)),
+        ):
+            with self.subTest(case=case):
+                self.ops.score = lambda s, a, p: dict(score=score(s, a), recovery=0)
+                with self.assertRaises(OverflowError):
+                    execute(self.plan, self.ops)
 
     def test_sample_replay_checks_recorded_numeric_type(self):
         receipt = execute(self.plan, self.ops)
