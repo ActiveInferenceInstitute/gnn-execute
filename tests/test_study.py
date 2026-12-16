@@ -87,3 +87,53 @@ class StudyTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             world(self.plan, self.ops, "mechanism", 42, {"other": 1})
+
+    def test_reject_non_string_keys_at_any_depth(self):
+        self.ops.score = lambda s, d, p: dict(score=0, recovery=0)
+        self.ops.observe = lambda s, p: {"cue": [{1: s["secret"], "1": "sensor"}]}
+        with self.assertRaisesRegex(ValueError, "string keys"):
+            world(self.plan, self.ops, "development", 0)
+        self.ops.observe = lambda s, p: 1
+        self.ops.decide = lambda y, p, a: ({"choice": {2: y}},)
+        with self.assertRaisesRegex(ValueError, "string keys"):
+            world(self.plan, self.ops, "development", 0)
+
+    def test_full_precision_digests_and_scores(self):
+        self.ops.observe = lambda s, p: [1e12 + s["secret"]]
+        self.ops.decide = lambda y, p, a: 1e12 if a == "zero" else 1e12 + 1
+        self.ops.score = lambda s, d, p: dict(score=d, recovery=0.123456789012345)
+        receipt = execute(self.plan, self.ops)
+        phase = receipt["phases"]["development"]
+        first, second = phase["rows"]
+        self.assertNotEqual(first["inputs"], second["inputs"])
+        left, right = first["arms"]["zero"], first["arms"]["read"]
+        self.assertNotEqual(left["action"], right["action"])
+        self.assertEqual(right["score"], 1e12 + 1)
+        self.assertEqual(right["recovery"], 0.123456789012345)
+        self.assertEqual(phase["summary"]["delta"], 1)
+        self.assertEqual(phase["summary"]["adverse"], 2)
+        self.assertEqual(encode(receipt), encode(execute(self.plan, self.ops, receipt)))
+
+    def test_mixed_scores_above_float_integer_precision(self):
+        # Ordinary subtraction erases the unit difference in the first pair.
+        self.ops.decide = lambda y, p, a: a
+        self.ops.score = lambda s, a, p: dict(
+            score=float(2**53) if a == "zero" else 2**53 + 1 - s["secret"],
+            recovery=0,
+        )
+        for direction, counts in (("min", (0, 1, 1)), ("max", (1, 0, 1))):
+            self.ops.SPEC["direction"] = direction
+            result = execute(self.plan, self.ops)
+            stats = result["phases"]["development"]["summary"]
+            observed = (stats["favorable"], stats["adverse"], stats["ties"])
+            self.assertEqual(observed, counts)
+            self.assertEqual(stats["delta"], 0.5)
+            self.assertAlmostEqual(stats["se"], 0.5)
+
+    def test_sample_replay_checks_recorded_numeric_type(self):
+        receipt = execute(self.plan, self.ops)
+        row = receipt["phases"]["development"]["rows"][0]
+        self.assertIs(type(row["arms"]["zero"]["score"]), int)
+        row["arms"]["zero"]["score"] = 0.0
+        with self.assertRaisesRegex(ValueError, "sample replay drift"):
+            execute(self.plan, self.ops, receipt)
