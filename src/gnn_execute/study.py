@@ -10,6 +10,7 @@ import math
 import re
 import statistics
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 from .jsonio import loads
@@ -22,7 +23,19 @@ def require(v, msg):
         raise ValueError(msg)
 
 
+def check_keys(value):
+    # JSON silently stringifies some keys, so distinct observations could collide.
+    if isinstance(value, dict):
+        for key, item in value.items():
+            require(isinstance(key, str), "study objects require string keys")
+            check_keys(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            check_keys(item)
+
+
 def encode(v):
+    check_keys(v)
     return (
         json.dumps(
             v,
@@ -41,16 +54,6 @@ def sha(data):
 
 def digest(path):
     return sha(path.read_bytes())
-
-
-def canonical(x):
-    if isinstance(x, float):
-        return float(format(x, ".11g")) or 0.0
-    if isinstance(x, (list, tuple)):
-        return [canonical(t) for t in x]
-    if isinstance(x, dict):
-        return {str(k): canonical(v) for k, v in x.items()}
-    return x
 
 
 def numeric(x):
@@ -239,7 +242,7 @@ def world(plan, module, phase, seed, override=None):
         p.update(override)
     values = {hidden: module.generate(seed, p.copy())}
     values[obs] = module.observe(copy.deepcopy(values[hidden]), p.copy())
-    row = {"seed": seed, "inputs": sha(encode(canonical(values[obs]))), "arms": {}}
+    row = {"seed": seed, "inputs": sha(encode(values[obs])), "arms": {}}
     for arm in (module.SPEC["baseline"], module.SPEC["proposal"]):
         # Decisions receive only the observation branch, never the world's latent state.
         values[action] = module.decide(copy.deepcopy(values[obs]), p.copy(), arm)
@@ -252,30 +255,33 @@ def world(plan, module, phase, seed, override=None):
             and all(numeric(v) for v in result.values()),
             "invalid endpoint",
         )
-        row["arms"][arm] = dict(result, action=sha(encode(canonical(values[action]))))
-    return canonical(row)
+        row["arms"][arm] = dict(result, action=sha(encode(values[action])))
+    return row
 
 
 def summary(rows, s):
     a, b = s["baseline"], s["proposal"]
-    x = [r["arms"][b]["score"] - r["arms"][a]["score"] for r in rows]
+    # Mixed int/float subtraction can erase a real gap above 2**53.
+    x = [
+        Fraction(r["arms"][b]["score"]) - Fraction(r["arms"][a]["score"])
+        for r in rows
+    ]
+    delta = statistics.mean(x)
     sign = 1 if s["direction"] == "max" else -1
-    return canonical(
-        dict(
-            n=len(x),
-            delta=statistics.mean(x),
-            se=statistics.stdev(x) / math.sqrt(len(x)),
-            favorable=sum(v * sign > 0 for v in x),
-            adverse=sum(v * sign < 0 for v in x),
-            ties=x.count(0),
-            means={
-                k: {
-                    m: statistics.mean(r["arms"][k][m] for r in rows)
-                    for m in ("score", "recovery")
-                }
-                for k in (a, b)
-            },
-        )
+    return dict(
+        n=len(x),
+        delta=delta.numerator if delta.denominator == 1 else float(delta),
+        se=statistics.stdev(x) / math.sqrt(len(x)),
+        favorable=sum(v * sign > 0 for v in x),
+        adverse=sum(v * sign < 0 for v in x),
+        ties=x.count(0),
+        means={
+            k: {
+                m: statistics.mean(r["arms"][k][m] for r in rows)
+                for m in ("score", "recovery")
+            }
+            for k in (a, b)
+        },
     )
 
 
@@ -311,7 +317,7 @@ def execute(plan, module, previous=None):
                     )
             for i in [0, -1]:
                 require(
-                    rows[i] == world(plan, module, phase, seeds[i]),
+                    encode(rows[i]) == encode(world(plan, module, phase, seeds[i])),
                     "sample replay drift",
                 )
         phases[phase] = dict(
