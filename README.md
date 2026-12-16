@@ -18,6 +18,8 @@ Look for a `planned` status and an `expected_posterior` near
 Only `run` invokes the selected engine. The [receipt contract](docs/contract.md)
 explains which inputs and worker identity a later verifier checks.
 
+The [paired simulation guide](docs/study.md) runs a sensor example with two decision rules and three scenarios through the study subcommand.
+
 ## Install a release
 
 Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access
