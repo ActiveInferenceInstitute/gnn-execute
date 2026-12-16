@@ -8,6 +8,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from gnn_execute.cli import main
 from gnn_execute.study import encode
@@ -97,6 +98,56 @@ class StudyCLI(unittest.TestCase):
         other = target.rename(self.root / "outside")
         target.symlink_to(other)
         self.invoke("plan", success=False)
+
+    def test_receipt_cannot_replace_inputs(self):
+        self.invoke("run")
+        paths = [
+            self.binding,
+            self.folder / "operators.py",
+            self.folder / "model.gnn.md",
+            self.folder / "model.record.json",
+            self.root / "settings/sensor.json",
+        ]
+        before = {p: p.read_bytes() for p in paths + [self.receipt]}
+        hard = self.root / "hard"
+        hard.hardlink_to(self.binding)
+        link = self.root / "soft"
+        link.symlink_to(self.binding)
+        parent = self.root / "alternative"
+        parent.symlink_to(self.folder, target_is_directory=True)
+        with patch("gnn_execute.study.load_operator") as load:
+            for dest in paths + [hard, link, parent / "binding.json"]:
+                with self.subTest(dest=dest):
+                    self.invoke("run", "--receipt", str(dest), success=False)
+            load.assert_not_called()
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_reports_verified_bytes_during_replacement(self):
+        from gnn_execute.study import execute
+
+        def replace(*args):
+            self.receipt.write_bytes(b"later writer")
+            return execute(*args)
+
+        for stage in ("quick", "verify"):
+            original = self.invoke("run")["sha256"]
+            with patch("gnn_execute.study.execute", replace):
+                self.assertEqual(self.invoke(stage)["sha256"], original)
+            self.assertEqual(self.receipt.read_bytes(), b"later writer")
+
+    def test_operator_diagnostics(self):
+        op = self.folder / "operators.py"
+        op.write_text(op.read_text() + '\nprint("loading")\n')
+        binding = json.loads(self.binding.read_bytes())
+        binding["files"]["operator"] = hashlib.sha256(op.read_bytes()).hexdigest()
+        self.binding.write_bytes(encode(binding))
+        for stage in ("run", "quick", "verify"):
+            out, err = StringIO(), StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = main(["study", stage, "sensor", "--root", str(self.root)])
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(out.getvalue())["command"], stage)
+            self.assertEqual(err.getvalue().strip(), "loading")
 
     def test_refuse_stale_operators(self):
         self.invoke("run")
