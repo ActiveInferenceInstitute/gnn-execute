@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gnn-execute"
-version = "2026.12.12"
+version = "2026.12.16"
 description = "Auditable native inference on admitted Generalized Notation Notation model records"
 requires-python = ">=3.14"
 license = "Apache-2.0"

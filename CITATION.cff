@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the software version and the source-bound execution receipt used in your analysis."
 title: "gnn-execute"
-version: "2026.12.12"
+version: "2026.12.16"
 type: software
 authors:
   - name: "Active Inference Institute"
