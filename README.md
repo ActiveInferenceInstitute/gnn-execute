@@ -2,6 +2,10 @@
 
 Run a categorical observation update or a controlled filter on a source-bound Generalized Notation Notation model using native PyMDP or RxInfer. The runner checks the resulting posterior against a finite Bayes calculation and writes an evidence receipt. Scientific packages run in separate processes.
 
+## Version 2026.12.16
+
+The [study runner](src/gnn_execute/study.py) binds a model record, settings and local operators before evaluating matched observations. It protects bound files from receipt aliases, hashes the verified input bytes and keeps operator output separate from the JSON result. Keep earlier [worker receipts](evidence/README.md) with the runtime that produced them.
+
 ## Inspect a plan without installing a scientific worker
 
 From the checkout on Linux with uv and Python 3.14, run the asymmetric
