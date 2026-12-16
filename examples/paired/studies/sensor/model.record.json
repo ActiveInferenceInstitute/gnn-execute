@@ -1,0 +1,293 @@
+{
+  "compliance": {
+    "errors": [],
+    "valid": true
+  },
+  "compliant": true,
+  "extraction": {
+    "A_matrix": null,
+    "B_matrix": null,
+    "C_vector": null,
+    "D_vector": null,
+    "E_vector": null,
+    "action_variables": [],
+    "adapter_notes": [],
+    "connections": [
+      [
+        "bit",
+        ">",
+        "reading"
+      ],
+      [
+        "reading",
+        ">",
+        "prediction"
+      ],
+      [
+        "prediction",
+        ">",
+        "error"
+      ],
+      [
+        "bit",
+        ">",
+        "error"
+      ]
+    ],
+    "control_factors": [],
+    "dimension_provenance": {
+      "num_actions": {
+        "source": "default",
+        "value": 3
+      },
+      "num_observations": {
+        "source": "default",
+        "value": 3
+      },
+      "num_states": {
+        "source": "default",
+        "value": 3
+      },
+      "num_timesteps": {
+        "source": "default",
+        "value": null
+      }
+    },
+    "equations": "reading=observe(bit)\nprediction=decide(reading)\nerror=score(bit,prediction)",
+    "extraction_schema_version": "1.0.0",
+    "gnn_section": "ActInfPOMDP",
+    "gnn_version": "2026.12.12",
+    "initial_parameterization": {
+      "offset": 0
+    },
+    "matrices": {},
+    "matrix_provenance": {},
+    "model_annotation": "Each observation adds a fixed offset to a hidden bit. The evaluator uses absolute error to compare two predictions. All variables carry one scalar value.",
+    "model_kind": "discrete",
+    "model_name": "A binary sensor under changing offsets",
+    "model_parameters": {},
+    "num_actions": 3,
+    "num_control_factors": 0,
+    "num_observation_modalities": 0,
+    "num_observations": 3,
+    "num_state_factors": 0,
+    "num_states": 3,
+    "num_timesteps": null,
+    "observation_modalities": [],
+    "observation_variables": [],
+    "ontology_mapping": {
+      "bit": "HiddenState",
+      "error": "Outcome",
+      "prediction": "Action",
+      "reading": "Observation"
+    },
+    "passive_model": false,
+    "state_factors": [],
+    "state_variables": [
+      {
+        "comment": null,
+        "dimensions": [
+          1
+        ],
+        "name": "bit",
+        "type": "float"
+      },
+      {
+        "comment": null,
+        "dimensions": [
+          1
+        ],
+        "name": "reading",
+        "type": "float"
+      },
+      {
+        "comment": null,
+        "dimensions": [
+          1
+        ],
+        "name": "prediction",
+        "type": "float"
+      },
+      {
+        "comment": null,
+        "dimensions": [
+          1
+        ],
+        "name": "error",
+        "type": "float"
+      }
+    ],
+    "time": "Dynamic\nDiscreteTime\nModelTimeHorizon=1"
+  },
+  "extraction_errors": [],
+  "gnn": {
+    "commit": "65363ceda82a1ee5e048e307bef96078de625829",
+    "version": "2026.12.12"
+  },
+  "model": {
+    "annotation": "Each observation adds a fixed offset to a hidden bit. The evaluator uses absolute error to compare two predictions. All variables carry one scalar value.",
+    "connections": [
+      {
+        "sources": [
+          "bit"
+        ],
+        "targets": [
+          "reading"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "reading"
+        ],
+        "targets": [
+          "prediction"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "prediction"
+        ],
+        "targets": [
+          "error"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "bit"
+        ],
+        "targets": [
+          "error"
+        ],
+        "type": "directed"
+      }
+    ],
+    "gnn_section": "ActInfPOMDP",
+    "name": "A binary sensor under changing offsets",
+    "ontology": {
+      "bit": "HiddenState",
+      "error": "Outcome",
+      "prediction": "Action",
+      "reading": "Observation"
+    },
+    "parameters": [
+      {
+        "name": "offset",
+        "section": "InitialParameterization",
+        "value": 0
+      }
+    ],
+    "section_order": [
+      "GNNSection",
+      "GNNVersionAndFlags",
+      "ModelName",
+      "ModelAnnotation",
+      "StateSpaceBlock",
+      "Connections",
+      "InitialParameterization",
+      "Equations",
+      "Time",
+      "ActInfOntologyAnnotation",
+      "Footer"
+    ],
+    "sections": {
+      "Equations": "reading=observe(bit)\nprediction=decide(reading)\nerror=score(bit,prediction)",
+      "Footer": "Balanced pairs alternate between zero and one.",
+      "Time": "Dynamic\nDiscreteTime\nModelTimeHorizon=1"
+    },
+    "variables": [
+      {
+        "data_type": "float",
+        "declaration": "1,type=float",
+        "description": null,
+        "dimensions": [
+          1
+        ],
+        "name": "bit",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "1,type=float",
+        "description": null,
+        "dimensions": [
+          1
+        ],
+        "name": "reading",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "1,type=float",
+        "description": null,
+        "dimensions": [
+          1
+        ],
+        "name": "prediction",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "1,type=float",
+        "description": null,
+        "dimensions": [
+          1
+        ],
+        "name": "error",
+        "var_type": "hidden_state"
+      }
+    ],
+    "version_flags": "GNN v1"
+  },
+  "model_kinds": [
+    "structural"
+  ],
+  "model_kinds_error": null,
+  "ontology_resolution": {
+    "labels": {
+      "Action": {
+        "identifier": "term-action",
+        "ontology_term": "Action",
+        "status": "resolved"
+      },
+      "HiddenState": {
+        "identifier": "term-hidden-state",
+        "ontology_term": "Hidden State",
+        "status": "resolved"
+      },
+      "Observation": {
+        "identifier": "term-observation",
+        "ontology_term": "Observation",
+        "status": "resolved"
+      },
+      "Outcome": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "not_declared"
+      }
+    },
+    "pin_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc",
+    "problem": null,
+    "release": "v5",
+    "sha256": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0",
+    "verified": true
+  },
+  "parse": {
+    "errors": [],
+    "success": true,
+    "warnings": []
+  },
+  "schema": "gnn-model-record/v1",
+  "source": {
+    "bytes": 835,
+    "name": "model.gnn.md",
+    "sha256": "sha256:869aa74b024a5013f6b2bc7d6299823fc159183a22bf91aa270d66dad116a279"
+  },
+  "typecheck": {
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  }
+}
