@@ -59,3 +59,24 @@ reader and record, the selected readings and action, and their expected
 rational posteriors. The receipt includes the exact reference-file hash. For
 the single-observation operation the same option selects a
 gnn-model-catalog/v1 manifest.
+
+## Paired studies
+
+[`study plan`](study.md) checks the bound graph and scenario settings
+without importing operators. Effective settings must be distinct in sorted,
+compact JSON. `study run`, `study quick` and `study verify` refuse
+disagreement between the bound parameters or settings and the operator's
+declarations before generating any worlds. These comparisons ignore object
+key order but distinguish values such as `0`, `0.0` and `-0.0`.
+
+The contrast is the mean of proposal-minus-baseline differences across
+paired seeds. Differences and the sample variance divided by the number of
+pairs are computed as exact ratios. The standard error is the square root
+rounded directly to the nearest binary64 value, including subnormals,
+with ties going to the even significand. It can fit even if the sample
+standard deviation itself would overflow. An integral contrast or an
+integral mean of integer scores stays a JSON integer. Integral contrasts
+may have at most 4,300 decimal digits, excluding the sign, or fewer if
+Python is configured with a lower limit. A contrast above this limit or
+a summary that would require a nonfinite float is refused with exit code 2
+on run or replay, without replacing an existing receipt.

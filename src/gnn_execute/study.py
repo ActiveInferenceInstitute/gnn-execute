@@ -17,6 +17,8 @@ from pathlib import Path
 from .jsonio import loads
 
 PHASES = ("development", "mechanism", "stress")
+_MAX_CONTRAST_DIGITS = 4300
+_CONTRAST_BOUND = 10**_MAX_CONTRAST_DIGITS
 
 
 def require(v, msg):
@@ -58,7 +60,7 @@ def digest(path):
 
 
 def numeric(x):
-    return type(x) in (int, float) and math.isfinite(x)
+    return type(x) is int or (type(x) is float and math.isfinite(x))
 
 
 def load_operator(path, expected):
@@ -171,8 +173,7 @@ def inspect_plan(root, key):
             "invalid setting",
         )
     require(
-        len({tuple(sorted((base | patch).items())) for patch in design.values()})
-        == len(PHASES),
+        len({encode(base | patch) for patch in design.values()}) == len(PHASES),
         "duplicate scenario",
     )
     allocation = binding.get(
@@ -218,8 +219,8 @@ def admit(root, key):
     require(
         plan["nodes"]
         == (s["latent"], s["observation"], s["action"], s.get("outcome", "outcome"))
-        and plan["parameters"] == s["parameters"]
-        and plan["settings"] == s["settings"],
+        and encode(plan["parameters"]) == encode(s["parameters"])
+        and encode(plan["settings"]) == encode(s["settings"]),
         "operator/graph disagreement",
     )
     require(
@@ -266,6 +267,53 @@ def world(plan, module, phase, seed, override=None):
     return row
 
 
+def _sqrt_binary64(value: Fraction) -> float:
+    if not value:
+        return 0.0
+    numerator, denominator = value.numerator, value.denominator
+    exponent = numerator.bit_length() - denominator.bit_length()
+    # Correct the bit-length estimate to floor(log2(value)).
+    if exponent >= 0:
+        if numerator < denominator << exponent:
+            exponent -= 1
+    elif numerator << -exponent < denominator:
+        exponent -= 1
+
+    precision = sys.float_info.mant_dig
+    # Use the root's float spacing, with fixed spacing for subnormals.
+    step = max(exponent // 2 + 1, sys.float_info.min_exp) - precision
+    max_step = sys.float_info.max_exp - precision
+    overflow = "paired standard error exceeds finite float range"
+    require(step <= max_step, overflow)
+    if step >= 0:
+        denominator <<= 2 * step
+    else:
+        numerator <<= -2 * step
+
+    significand = math.isqrt(numerator // denominator)
+    # Compare the exact scaled ratio to (significand + 1/2)**2.
+    scaled = numerator << 2
+    midpoint = denominator * (2 * significand + 1) ** 2
+    if scaled > midpoint or (scaled == midpoint and significand % 2):
+        significand += 1
+    # A carry out of the largest binade would round to infinity.
+    require(step < max_step or significand < 1 << precision, overflow)
+    return math.ldexp(significand, step)
+
+
+def _receipt_contrast(value: Fraction) -> int | float:
+    if value.denominator != 1:
+        return float(value)
+    integer = value.numerator
+    digits = min(
+        _MAX_CONTRAST_DIGITS, sys.get_int_max_str_digits() or _MAX_CONTRAST_DIGITS
+    )
+    bound = _CONTRAST_BOUND if digits == _MAX_CONTRAST_DIGITS else 10**digits
+    if abs(integer) >= bound:
+        raise ValueError(f"paired contrast exceeds the {digits}-digit JSON integer limit")
+    return integer
+
+
 def summary(rows, s):
     a, b = s["baseline"], s["proposal"]
     # Mixed int/float subtraction can erase a real gap above 2**53.
@@ -273,12 +321,14 @@ def summary(rows, s):
         Fraction(r["arms"][b]["score"]) - Fraction(r["arms"][a]["score"])
         for r in rows
     ]
+    n = len(x)
     delta = statistics.mean(x)
+    se = _sqrt_binary64(statistics.variance(x, delta) / n)
     sign = 1 if s["direction"] == "max" else -1
     return dict(
-        n=len(x),
-        delta=delta.numerator if delta.denominator == 1 else float(delta),
-        se=statistics.stdev(x) / math.sqrt(len(x)),
+        n=n,
+        delta=_receipt_contrast(delta),
+        se=se,
         favorable=sum(v * sign > 0 for v in x),
         adverse=sum(v * sign < 0 for v in x),
         ties=x.count(0),
