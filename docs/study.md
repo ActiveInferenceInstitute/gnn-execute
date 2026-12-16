@@ -49,3 +49,9 @@ The default allocation starts development at seed 10000 with 64 worlds and each 
 ```
 
 Each command writes one JSON object to stdout on success. A refused input prints a diagnostic to stderr and returns 2. Without `--receipt` the result goes to `evidence/sensor.json` under the selected root. Running again replaces that receipt. The quick check validates row structure and summaries and replays only the first and last world in each scenario. Use full verification to regenerate every decision and compare the complete receipt bytes. The paired runner uses its own receipt schema independently of the categorical backend commands.
+
+Keep the receipt separate from all five study inputs. The CLI rejects symlink
+receipts and existing files that alias any input. It redirects Python prints
+from trusted operators to stderr. The reported SHA-256 identifies the bytes
+produced by the run or read for verification. A later replacement at that
+path needs its own verification.

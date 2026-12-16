@@ -10,6 +10,7 @@ import math
 import re
 import statistics
 import sys
+from contextlib import redirect_stdout
 from fractions import Fraction
 from pathlib import Path
 
@@ -120,8 +121,8 @@ def read_graph(record):
     return (hidden, obs, act, score), parameters
 
 
-def inspect_plan(root, key):
-    """Inspect bound source and records without ever importing local operators."""
+def study_paths(root, key):
+    """Return the binding and inputs for a syntactically valid study key."""
     root = root.resolve()
     require(re.fullmatch("[a-z][a-z0-9_-]*", key), "invalid study key")
     folder = root / "studies" / key
@@ -131,12 +132,18 @@ def inspect_plan(root, key):
         "operator": folder / "operators.py",
         "settings": root / "settings" / (key + ".json"),
     }
-    for f in [*files.values(), folder / "binding.json"]:
+    return folder / "binding.json", files
+
+
+def inspect_plan(root, key):
+    """Inspect bound source and records without ever importing local operators."""
+    manifest, files = study_paths(root, key)
+    for f in [*files.values(), manifest]:
         require(
             f.is_file() and f.resolve() == f,
             "unsafe input",
         )
-    binding = loads((folder / "binding.json").read_bytes())
+    binding = loads(manifest.read_bytes())
     require(
         binding["schema"] == "gnn-study/v1"
         and binding["key"] == key
@@ -331,6 +338,16 @@ def execute(plan, module, previous=None):
     )
 
 
+def check_receipt_path(dest, root, key):
+    """Refuse input aliases before running trusted application code."""
+    manifest, files = study_paths(root, key)
+    require(not dest.is_symlink(), "receipt must not be a symlink")
+    if dest.exists():
+        require(dest.is_file(), "expected a regular receipt file")
+        for source in [manifest, *files.values()]:
+            require(not dest.samefile(source), "receipt aliases a study input")
+
+
 def main(argv):
     p = argparse.ArgumentParser(
         prog="gnn-execute study",
@@ -345,26 +362,32 @@ def main(argv):
         if args.command == "plan":
             print(encode(inspect_plan(args.root, args.key)).decode().strip())
             return 0
-        plan, module = admit(args.root.resolve(), args.key)
-        dest = args.receipt or args.root / "evidence" / (args.key + ".json")
-        if args.command == "run":
-            from .cli import write_receipt
+        root = args.root.resolve()
+        dest = args.receipt or root / "evidence" / (args.key + ".json")
+        dest = dest.absolute()
+        check_receipt_path(dest, root, args.key)
+        with redirect_stdout(sys.stderr):
+            plan, module = admit(root, args.key)
+            if args.command == "run":
+                from .cli import write_receipt
 
-            if args.receipt is None:
-                dest.parent.mkdir(exist_ok=True)
-            write_receipt(dest, encode(execute(plan, module)).decode())
-        else:
-            data = dest.read_bytes()
-            expected = execute(
-                plan, module, loads(data) if args.command == "quick" else None
-            )
-            require(encode(expected) == data, "receipt differs from replay")
+                data = encode(execute(plan, module))
+                if args.receipt is None:
+                    dest.parent.mkdir(exist_ok=True)
+                check_receipt_path(dest, root, args.key)
+                write_receipt(dest, data.decode())
+            else:
+                data = dest.read_bytes()
+                expected = execute(
+                    plan, module, loads(data) if args.command == "quick" else None
+                )
+                require(encode(expected) == data, "receipt differs from replay")
         print(
             encode(
                 dict(
                     study=plan["binding"]["id"],
                     command=args.command,
-                    sha256=digest(dest),
+                    sha256=sha(data),
                 )
             )
             .decode()
