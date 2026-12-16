@@ -25,7 +25,22 @@ def controlled_plan(backend, action):
     )
 
 
+def archived_plan(backend, action):
+    """Use the historical release contract, keeping every other field live."""
+    current, _ = controlled_plan(backend, action)
+    return {**current, "executor_version": "2026.12.12"}
+
+
 class ControlledTests(unittest.TestCase):
+    def test_historical_measurements_cannot_attest_a_new_executor(self):
+        current, _ = controlled_plan("pymdp", 1)
+        receipt = loads((ROOT / "evidence/pymdp-controlled-action-1.json").read_bytes())
+        with self.assertRaisesRegex(ValueError, "executor_version"):
+            verify(receipt, current)
+        with self.assertRaisesRegex(ValueError, "executor_version"):
+            verify({**receipt, "executor_version": "unknown"}, archived_plan("pymdp", 1))
+
+
     def test_packaged_cpu_lock_matches_measured_evidence(self):
         metadata = loads((ROOT / "evidence/pymdp-cpu-lock.json").read_bytes())
         lock = files("gnn_execute").joinpath(
@@ -48,16 +63,16 @@ class ControlledTests(unittest.TestCase):
                     receipt = loads(
                         (ROOT / "evidence" / f"{backend}-controlled-action-{action}.json").read_bytes()
                     )
-                    planned, _ = controlled_plan(backend, action)
+                    planned = archived_plan(backend, action)
                     self.assertEqual(planned["expected_posteriors"], [[2 / 3, 1 / 3], expected])
                     verify(receipt, planned)
-                    other, _ = controlled_plan(backend, 1 - action)
+                    other = archived_plan(backend, 1 - action)
                     with self.assertRaisesRegex(ValueError, "actions"):
                         verify(receipt, other)
 
     def test_verify_rejects_numerically_equal_noninteger_selectors(self):
         receipt = loads((ROOT / "evidence/pymdp-controlled-action-1.json").read_bytes())
-        planned, _ = controlled_plan("pymdp", 1)
+        planned = archived_plan("pymdp", 1)
         verify(receipt, planned)
         for field, value in (
             ("actions", [True]),
@@ -114,7 +129,7 @@ class ControlledTests(unittest.TestCase):
             admit_controlled(record, SOURCE_HASH, [0, 2], [0])
 
     def test_rejects_missing_posterior_and_state_axis_drift(self):
-        planned, _ = controlled_plan("pymdp", 0)
+        planned = archived_plan("pymdp", 0)
         receipt = loads((ROOT / "evidence/pymdp-controlled-action-0.json").read_bytes())
         modified = {**receipt, "state_labels": receipt["state_labels"][::-1]}
         with self.assertRaisesRegex(ValueError, "state_labels"):
