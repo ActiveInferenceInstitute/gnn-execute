@@ -1,0 +1,15 @@
+{
+  "files": {
+    "model": "869aa74b024a5013f6b2bc7d6299823fc159183a22bf91aa270d66dad116a279",
+    "operator": "c89ef3293b87050db0e9cad2a9095e9336f83c04927a68160b8555294c54392c",
+    "record": "b5ba2f753dbcdd0cba39a8353164e9ef42b97203139936f4774475d0a201420e",
+    "settings": "ac1a8a15eea8ebfaf824111340116db7bc2a02bf0e067857f19adba187714aeb"
+  },
+  "id": "example.sensor",
+  "key": "sensor",
+  "reader": {
+    "commit": "65363ceda82a1ee5e048e307bef96078de625829",
+    "version": "2026.12.12"
+  },
+  "schema": "gnn-study/v1"
+}

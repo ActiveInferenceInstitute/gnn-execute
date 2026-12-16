@@ -34,6 +34,11 @@ def write_receipt(target: Path, data: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    args_in = sys.argv[1:] if argv is None else argv
+    if args_in[:1] == ["study"]:
+        from .study import main as study
+
+        return study(args_in[1:])
     parser = argparse.ArgumentParser(
         description="Admit or execute a native categorical state update or controlled filter."
     )
