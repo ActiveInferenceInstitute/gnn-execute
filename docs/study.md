@@ -18,7 +18,15 @@ Planning checks the static inputs without importing Python operators. Execution,
 
 For alternating zeros and ones the constant rule has average absolute error one half. A readout shifted by a nonnegative integer has absolute error equal to that shift. The proposed score minus the baseline score is therefore −0.5, +0.5 and +1.5 for offsets 0, 1 and 2. A negative contrast favors the proposed rule here. The repeated deterministic example has no sampling interpretation.
 
-The receipt includes per-seed observation and action digests, paired scores and recovery, counts of favorable, adverse and tied pairs, and a paired standard error. The numerical summaries use the recorded 11-significant-digit rows. For a stochastic study the standard error assumes independent sampled pairs within a scenario. The two evaluation scenarios share seed labels. Their estimates may be correlated. Shared labels alone do not guarantee that generators consume random draws identically.
+The receipt includes per-seed observation and action digests, paired scores and recovery, counts of favorable, adverse and tied pairs, and a paired standard error.
+
+Observation and action digests use sorted JSON with string keys at every depth. Tuples and lists both encode as arrays. The runner preserves finite Python floats at round-trip precision in digests and rows. Each score difference is computed exactly from the recorded integers and binary floats before counting wins, losses and ties or estimating the paired mean and standard error. An integral paired mean is emitted as an integer. Other paired means and the standard error use floating point. Use the reported paired contrast directly, since subtracting rounded arm means can lose a small effect.
+
+The quick check compares the first and last rows of each phase using the same JSON encoding. A change from `0` to `0.0` in a sampled score is detectable even when the numbers compare equal. Run full verification to replay every row.
+
+Keep earlier receipts with the runner that produced them. The plan binds the runner digest, so generate new receipts separately after this change.
+
+For a stochastic study the standard error assumes independent sampled pairs within a scenario. The two evaluation scenarios share seed labels. Their estimates may be correlated. Shared labels alone do not guarantee that generators consume random draws identically.
 
 ## Supply a new study
 
