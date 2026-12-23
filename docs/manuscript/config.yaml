@@ -15,6 +15,12 @@ evidence:
   - examples/controlled_observation.gnn.md
   - examples/controlled_observation.record.json
   - examples/controlled_observation.reference.json
+  - examples/asymmetric_observation.gnn.md
+  - examples/asymmetric_observation.record.json
+  - src/gnn_execute/backends/pymdp_worker.py
+  - src/gnn_execute/backends/rxinfer.jl
+  - src/gnn_execute/backends/Project.toml
+  - src/gnn_execute/backends/Manifest.toml
   - evidence/pymdp-controlled-action-0.json
   - evidence/pymdp-controlled-action-1.json
   - evidence/rxinfer-controlled-action-0.json

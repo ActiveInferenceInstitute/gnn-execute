@@ -10,6 +10,8 @@ The numbered Markdown chapters give the scientific question, formal update, back
 
 ## Publication
 
+The recorded fixtures were produced with the v6.0.0 reader pinned in [`.github/gnn-pin.json`](../../.github/gnn-pin.json) (`574a43ed`); the `7da2226b` checkout below is only the publication toolchain (`research_paper.py` and its template), not the reader that produced the evidence.
+
 From this repository use a checkout of [GNN core at 7da2226b](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/7da2226bac02498d14e5f5e85ae7355effa5ac59) as `CORE`. The [build guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/7da2226bac02498d14e5f5e85ae7355effa5ac59/docs/development/research_papers.md#native-pdf-and-offline-html) covers the required fonts, Pandoc, librsvg, XeLaTeX and the locked [docxology/template checkout](https://github.com/docxology/template/tree/c8f4a979978f103d7ab4631b6fc8a38dee36a34f). Export both `CORE` and `TEMPLATE_ROOT` as absolute paths.
 
 Install the [equation tools](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/7da2226bac02498d14e5f5e85ae7355effa5ac59/docs/development/research_papers.md#number-the-same-equations-in-both-editions) once using the tested aii-publish revision in the guide. Set `AII_PUBLISH` to its absolute executable path. The builder checks that every labeled display has the same number in both editions. In `manifest.json`, `template.equation_pages` gives physical PDF pages including the cover.
