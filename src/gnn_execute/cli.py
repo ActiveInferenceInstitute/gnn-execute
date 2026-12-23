@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -86,6 +87,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--observations and --actions must be used together")
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--timeout requires positive finite seconds")
+    if args.record_sha256 is not None and not re.fullmatch(
+        r"sha256:[0-9a-f]{64}", args.record_sha256
+    ):
+        parser.error("--record-sha256 requires sha256:<64 lowercase hex digits>")
     inputs = [args.record, args.source] + ([args.catalog] if args.catalog else [])
     if args.receipt and args.receipt.resolve() in {path.resolve() for path in inputs}:
         parser.error("choose a receipt path distinct from the model source and record")

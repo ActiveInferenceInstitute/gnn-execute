@@ -7,6 +7,18 @@ import sys
 from pathlib import Path
 
 
+def _result(mid, proc):
+    """Parse the child's JSON result, reporting its stderr and status when it did not print one."""
+    if not proc.stdout.strip():
+        detail = proc.stderr.strip() or "no output"
+        raise SystemExit(f"{mid} produced no result (exit {proc.returncode}): {detail}")
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError as error:
+        detail = proc.stderr.strip() or proc.stdout.strip()
+        raise SystemExit(f"{mid} produced invalid JSON (exit {proc.returncode}): {error}: {detail}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -55,7 +67,7 @@ def main():
         if args.julia_project:
             command.extend(["--julia-project", str(args.julia_project)])
         proc = subprocess.run(command, check=False, capture_output=True, text=True)
-        actual = json.loads(proc.stdout)
+        actual = _result(mid, proc)
         print(mid, actual["status"], flush=True)
         if actual["status"] != status or proc.returncode != (
             0 if status == "passed" else 2
