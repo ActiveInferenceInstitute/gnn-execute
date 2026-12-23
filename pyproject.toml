@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "gnn-execute"
 version = "2026.12.16"
 description = "Auditable native inference on admitted Generalized Notation Notation model records"
-requires-python = ">=3.14"
+requires-python = ">=3.14,<3.16"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
@@ -24,4 +24,4 @@ Documentation = "https://github.com/ActiveInferenceInstitute/gnn-execute/tree/ma
 packages = ["src/gnn_execute"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/.github", "/.python-version", "/src", "/scripts", "/tests", "/examples", "/docs", "/evidence", "/AGENTS.md", "/CITATION.cff", "/LICENSE", "/NOTICE", "/README.md", "/run.sh", "/pyproject.toml", "/uv.lock"]
+include = ["/.github", "/.python-version", "/.aii", "/skills", "/src", "/scripts", "/tests", "/examples", "/docs", "/evidence", "/AGENTS.md", "/CITATION.cff", "/LICENSE", "/NOTICE", "/README.md", "/run.sh", "/pyproject.toml", "/uv.lock"]
