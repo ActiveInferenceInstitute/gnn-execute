@@ -59,3 +59,38 @@ reader and record, the selected readings and action, and their expected
 rational posteriors. The receipt includes the exact reference-file hash. For
 the single-observation operation the same option selects a
 gnn-model-catalog/v1 manifest.
+
+## Paired studies
+
+[`study plan`](study.md) checks the bound graph and scenario settings
+without importing operators. Effective settings must be distinct in sorted,
+compact JSON. `study run`, `study quick` and `study verify` refuse
+disagreement between the bound parameters or settings and the operator's
+declarations before generating any worlds. These comparisons ignore object
+key order but distinguish values such as `0`, `0.0` and `-0.0`.
+
+The contrast is the mean of proposal-minus-baseline differences across
+paired seeds. Differences and the sample variance divided by the number of
+pairs are computed as exact ratios. The standard error is the square root
+rounded directly to the nearest binary64 value, including subnormals,
+with ties going to the even significand. It can fit even if the sample
+standard deviation itself would overflow. An integral contrast or an
+integral mean of integer scores stays a JSON integer. Integral contrasts
+may have at most 4,300 decimal digits, excluding the sign, or fewer if
+Python is configured with a lower limit. A contrast above this limit or
+a summary that would require a nonfinite float is refused with exit code 2
+on run or replay, without replacing an existing receipt.
+
+`study run` refuses receipt paths that alias any bound input file. After
+checking the bound graph and settings, it pins the receipt directory
+and checks the destination before loading the operator module. Moving
+or redirecting the receipt parent's pathname during operator initialization
+or execution does not redirect the write. Immediately before atomically replacing
+the destination, the run checks for aliases to both the admitted input
+files and the files at their current paths. All bound inputs must still
+exist at their current paths, even when there is no receipt yet. A vacant
+bound input pathname is not a valid receipt destination, and an admitted
+file moved to the receipt pathname as a backup is not overwritten. These
+checks do not protect against hostile concurrent filesystem changes.
+On platforms with search-only directory descriptors, write and search
+permission suffice.

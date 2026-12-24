@@ -7,6 +7,7 @@ import importlib.machinery
 import importlib.util
 import json
 import math
+import os
 import re
 import statistics
 import sys
@@ -16,6 +17,8 @@ from pathlib import Path
 from .jsonio import loads
 
 PHASES = ("development", "mechanism", "stress")
+_MAX_CONTRAST_DIGITS = 4300
+_CONTRAST_BOUND = 10**_MAX_CONTRAST_DIGITS
 
 
 def require(v, msg):
@@ -57,7 +60,7 @@ def digest(path):
 
 
 def numeric(x):
-    return type(x) in (int, float) and math.isfinite(x)
+    return type(x) is int or (type(x) is float and math.isfinite(x))
 
 
 def load_operator(path, expected):
@@ -120,31 +123,75 @@ def read_graph(record):
     return (hidden, obs, act, score), parameters
 
 
-def inspect_plan(root, key):
-    """Inspect bound source and records without ever importing local operators."""
-    root = root.resolve()
+def _study_inputs(root, key):
     require(re.fullmatch("[a-z][a-z0-9_-]*", key), "invalid study key")
     folder = root / "studies" / key
-    files = {
+    return {
         "model": folder / "model.gnn.md",
         "record": folder / "model.record.json",
         "operator": folder / "operators.py",
         "settings": root / "settings" / (key + ".json"),
+        "binding": folder / "binding.json",
     }
-    for f in [*files.values(), folder / "binding.json"]:
+
+
+def _require_receipt_destination(dest, admitted_inputs, *, dir_fd):
+    collision = "choose a receipt path distinct from the bound study inputs"
+    try:
+        target = os.stat(dest, dir_fd=dir_fd)
+    except FileNotFoundError:
+        target = None
+    else:
+        # An admitted input may have moved to the destination as a backup.
+        require(
+            not any(os.path.samestat(target, stat) for stat in admitted_inputs.values()),
+            collision,
+        )
+
+    parent = os.fstat(dir_fd) if target is None else None
+    for path in admitted_inputs:
+        # The pinned directory may now contain a vacant bound input pathname.
+        if parent is not None and dest.name == path.name:
+            require(not os.path.samestat(parent, path.parent.stat()), collision)
+        current = path.stat()
+        require(target is None or not os.path.samestat(target, current), collision)
+
+
+def inspect_plan(root, key, *, admitted_inputs=None):
+    """Inspect bound source and records without ever importing local operators."""
+    files = _study_inputs(root.resolve(), key)
+    for f in files.values():
         require(
             f.is_file() and f.resolve() == f,
             "unsafe input",
         )
-    binding = loads((folder / "binding.json").read_bytes())
+
+    def read_input(path):
+        with path.open("rb") as stream:
+            if admitted_inputs is not None:
+                admitted_inputs[path] = os.fstat(stream.fileno())
+            return stream.read()
+
+    binding = loads(read_input(files.pop("binding")))
     require(
         binding["schema"] == "gnn-study/v1"
         and binding["key"] == key
         and re.fullmatch(r"[a-zA-Z0-9_.-]+", binding["id"])
-        and binding["files"] == {k: digest(v) for k, v in files.items()},
+        and isinstance(binding["files"], dict)
+        and binding["files"].keys() == files.keys(),
         "stale study binding",
     )
-    record = loads(files["record"].read_bytes())
+
+    def read_bound(name):
+        data = read_input(files[name])
+        require(sha(data) == binding["files"][name], "stale study binding")
+        return data
+
+    read_bound("model")
+    record_data = read_bound("record")
+    read_bound("operator")
+    settings_data = read_bound("settings")
+    record = loads(record_data)
     require(
         record["source"]["sha256"] == "sha256:" + binding["files"]["model"]
         and record["gnn"] == binding["reader"]
@@ -154,7 +201,7 @@ def inspect_plan(root, key):
         "source or reader mismatch",
     )
     nodes, base = read_graph(record)
-    design = loads(files["settings"].read_bytes())
+    design = loads(settings_data)
     require(isinstance(design, dict) and set(design) == set(PHASES), "unknown scenario")
     for patch in design.values():
         require(
@@ -164,8 +211,7 @@ def inspect_plan(root, key):
             "invalid setting",
         )
     require(
-        len({tuple(sorted((base | patch).items())) for patch in design.values()})
-        == len(PHASES),
+        len({encode(base | patch) for patch in design.values()}) == len(PHASES),
         "duplicate scenario",
     )
     allocation = binding.get(
@@ -204,6 +250,10 @@ def inspect_plan(root, key):
 
 def admit(root, key):
     plan = inspect_plan(root, key)
+    return plan, _admit_operator(root, key, plan)
+
+
+def _admit_operator(root, key, plan):
     module = load_operator(
         root / "studies" / key / "operators.py", plan["binding"]["files"]["operator"]
     )
@@ -211,8 +261,8 @@ def admit(root, key):
     require(
         plan["nodes"]
         == (s["latent"], s["observation"], s["action"], s.get("outcome", "outcome"))
-        and plan["parameters"] == s["parameters"]
-        and plan["settings"] == s["settings"],
+        and encode(plan["parameters"]) == encode(s["parameters"])
+        and encode(plan["settings"]) == encode(s["settings"]),
         "operator/graph disagreement",
     )
     require(
@@ -228,7 +278,7 @@ def admit(root, key):
         ),
         "missing operator",
     )
-    return plan, module
+    return module
 
 
 def world(plan, module, phase, seed, override=None):
@@ -259,6 +309,53 @@ def world(plan, module, phase, seed, override=None):
     return row
 
 
+def _sqrt_binary64(value: Fraction) -> float:
+    if not value:
+        return 0.0
+    numerator, denominator = value.numerator, value.denominator
+    exponent = numerator.bit_length() - denominator.bit_length()
+    # Correct the bit-length estimate to floor(log2(value)).
+    if exponent >= 0:
+        if numerator < denominator << exponent:
+            exponent -= 1
+    elif numerator << -exponent < denominator:
+        exponent -= 1
+
+    precision = sys.float_info.mant_dig
+    # Use the root's float spacing, with fixed spacing for subnormals.
+    step = max(exponent // 2 + 1, sys.float_info.min_exp) - precision
+    max_step = sys.float_info.max_exp - precision
+    overflow = "paired standard error exceeds finite float range"
+    require(step <= max_step, overflow)
+    if step >= 0:
+        denominator <<= 2 * step
+    else:
+        numerator <<= -2 * step
+
+    significand = math.isqrt(numerator // denominator)
+    # Compare the exact scaled ratio to (significand + 1/2)**2.
+    scaled = numerator << 2
+    midpoint = denominator * (2 * significand + 1) ** 2
+    if scaled > midpoint or (scaled == midpoint and significand % 2):
+        significand += 1
+    # A carry out of the largest binade would round to infinity.
+    require(step < max_step or significand < 1 << precision, overflow)
+    return math.ldexp(significand, step)
+
+
+def _receipt_contrast(value: Fraction) -> int | float:
+    if value.denominator != 1:
+        return float(value)
+    integer = value.numerator
+    digits = min(
+        _MAX_CONTRAST_DIGITS, sys.get_int_max_str_digits() or _MAX_CONTRAST_DIGITS
+    )
+    bound = _CONTRAST_BOUND if digits == _MAX_CONTRAST_DIGITS else 10**digits
+    if abs(integer) >= bound:
+        raise ValueError(f"paired contrast exceeds the {digits}-digit JSON integer limit")
+    return integer
+
+
 def summary(rows, s):
     a, b = s["baseline"], s["proposal"]
     # Mixed int/float subtraction can erase a real gap above 2**53.
@@ -266,12 +363,14 @@ def summary(rows, s):
         Fraction(r["arms"][b]["score"]) - Fraction(r["arms"][a]["score"])
         for r in rows
     ]
+    n = len(x)
     delta = statistics.mean(x)
+    se = _sqrt_binary64(statistics.variance(x, delta) / n)
     sign = 1 if s["direction"] == "max" else -1
     return dict(
-        n=len(x),
-        delta=delta.numerator if delta.denominator == 1 else float(delta),
-        se=statistics.stdev(x) / math.sqrt(len(x)),
+        n=n,
+        delta=_receipt_contrast(delta),
+        se=se,
         favorable=sum(v * sign > 0 for v in x),
         adverse=sum(v * sign < 0 for v in x),
         ties=x.count(0),
@@ -345,15 +444,34 @@ def main(argv):
         if args.command == "plan":
             print(encode(inspect_plan(args.root, args.key)).decode().strip())
             return 0
-        plan, module = admit(args.root.resolve(), args.key)
+        root = args.root.resolve()
         dest = args.receipt or args.root / "evidence" / (args.key + ".json")
         if args.command == "run":
             from .cli import write_receipt
 
+            admitted_inputs = {}
+            plan = inspect_plan(root, args.key, admitted_inputs=admitted_inputs)
             if args.receipt is None:
                 dest.parent.mkdir(exist_ok=True)
-            write_receipt(dest, encode(execute(plan, module)).decode())
+            # Pin the directory without requiring read permission where supported.
+            access = getattr(os, "O_SEARCH", getattr(os, "O_PATH", os.O_RDONLY))
+            dir_fd = os.open(dest.parent, access | os.O_DIRECTORY)
+            try:
+                name = Path(dest.name)
+
+                def check_destination():
+                    _require_receipt_destination(name, admitted_inputs, dir_fd=dir_fd)
+
+                check_destination()
+                module = _admit_operator(root, args.key, plan)
+                data = encode(execute(plan, module))
+                write_receipt(
+                    name, data, dir_fd=dir_fd, before_replace=check_destination
+                )
+            finally:
+                os.close(dir_fd)
         else:
+            plan, module = admit(root, args.key)
             data = dest.read_bytes()
             expected = execute(
                 plan, module, loads(data) if args.command == "quick" else None
@@ -364,7 +482,7 @@ def main(argv):
                 dict(
                     study=plan["binding"]["id"],
                     command=args.command,
-                    sha256=digest(dest),
+                    sha256=sha(data),
                 )
             )
             .decode()

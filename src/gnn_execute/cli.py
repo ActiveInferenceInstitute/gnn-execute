@@ -5,7 +5,8 @@ import json
 import math
 import os
 import sys
-import tempfile
+from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 
 from .execution import WORKERS, plan, run, verify
@@ -14,23 +15,31 @@ from .jsonio import loads
 CODES = {"planned": 0, "passed": 0, "refused": 2, "unavailable": 3, "failed": 4}
 
 
-def write_receipt(target: Path, data: str) -> None:
-    # Replace only after the receipt has been fully written in the same directory.
-    with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=target.parent, delete=False
-    ) as out:
-        tmp = Path(out.name)
-        try:
+def write_receipt(
+    target: Path,
+    data: str | bytes,
+    *,
+    dir_fd: int | None = None,
+    before_replace: Callable[[], None] | None = None,
+) -> None:
+    """Atomically write a receipt, with an optional check just before replacement."""
+    binary = isinstance(data, bytes)
+    tmp = target.parent / (".gnn-receipt-" + os.urandom(16).hex())
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=dir_fd)
+    try:
+        with os.fdopen(
+            fd, "wb" if binary else "w", encoding=None if binary else "utf-8"
+        ) as out:
             out.write(data)
             out.flush()
             os.fsync(out.fileno())
-        except BaseException:
-            tmp.unlink(missing_ok=True)
-            raise
-    try:
-        os.replace(tmp, target)
-    finally:
-        tmp.unlink(missing_ok=True)
+        if before_replace is not None:
+            before_replace()
+        os.replace(tmp, target, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+    except BaseException:
+        with suppress(FileNotFoundError):
+            os.unlink(tmp, dir_fd=dir_fd)
+        raise
 
 
 def main(argv: list[str] | None = None) -> int:
