@@ -2,7 +2,7 @@
 
 Both native engines passed all three comparisons on Linux at the declared absolute tolerance of $10^{-8}$. The PyMDP worker reported PyMDP 1.0.5, JAX 0.12.1 and Python 3.14.10 on CPU. The Julia graph reported RxInfer 6.1.0 and Julia 1.13.2. The first two cases use the pinned core catalog. The asymmetric model is the local orientation and prior-handling probe.
 
-| Model | Observation | Reference posterior in state order | PyMDP maximum error | RxInfer maximum error |
+| Model | Observation | Reference posterior | PyMDP error | RxInfer error |
 | --- | ---: | --- | ---: | ---: |
 | Noisy binary state | 0 | (4/5, 1/5) | 2.78e-17 | 0 |
 | Fully observable state | 2 | (0, 0, 1, 0) | 6.66e-16 | 1.2e-11 |
