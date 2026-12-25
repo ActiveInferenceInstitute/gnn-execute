@@ -148,7 +148,7 @@ def draw(ref, records):
             p.dot(x, y, 17, c)
             p.text(
                 x + (24 if j == 0 else -18 if j == 3 else 0),
-                y - 40,
+                y + 54 if j in (0, 3) else y - 40,
                 str(path[j]),
                 32,
                 c,
@@ -209,7 +209,7 @@ def draw(ref, records):
     p.text(50, 750, f"{float(change) * 100:.2f} percentage points", 52, BLUE, bold=True)
     p.text(50, 832, f"Control 0 minus control 1     =     {change}", 30)
     p.note(
-        "The dark segment gives state 0. The light segment gives state 1.",
+        "Dark segments give state 0. Light segments give state 1.",
         "This is a filtering contrast under fixed observations.",
     )
 

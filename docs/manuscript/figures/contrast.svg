@@ -18,6 +18,6 @@
 <text x="50" y="750" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" text-anchor="start" fill="#333333">20.57 percentage points</text>
 <text x="50" y="832" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="400" text-anchor="start" fill="#141414">Control 0 minus control 1     =     385/1872</text>
 <path d="M50 907 L950 907" stroke="#bcbcbc" stroke-width="2"/>
-<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#333333">The dark segment gives state 0. The light segment gives state 1.</text>
+<text x="50" y="963" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#333333">Dark segments give state 0. Light segments give state 1.</text>
 <text x="50" y="1012" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="400" text-anchor="start" fill="#505050">This is a filtering contrast under fixed observations.</text>
 </svg>
