@@ -14,6 +14,8 @@ PIN_TAG = "v6.0.0"
 CURRENT_V6 = "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4"
 FORMER_V6 = "574a43ed25670d52e1e6c0a8418ab25cb2f47041"
 FORMER_CATALOG = "ea5132424026d2d3659acff06abbc2eba990fb67"
+PAIRED_READER = "65363ceda82a1ee5e048e307bef96078de625829"
+PAIRED_VERSION = "2026.12.12"
 
 
 def scalar(text: str, key: str) -> str:
@@ -104,3 +106,21 @@ class PinnedReaderTest(unittest.TestCase):
                 self.assertEqual(receipt["core_revision"], FORMER_CATALOG, path.name)
             elif receipt.get("schema") == "gnn-execution-receipt/v2":
                 self.assertEqual(receipt["core_revision"], FORMER_V6, path.name)
+
+    def test_paired_sensor_example_documents_bound_calendar_reader(self):
+        pointer = (ROOT / ".github/GNN.md").read_text(encoding="utf-8")
+        binding = json.loads(
+            (ROOT / "examples/paired/studies/sensor/binding.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        record = json.loads(
+            (ROOT / "examples/paired/studies/sensor/model.record.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(binding["reader"], record["gnn"])
+        self.assertEqual(binding["reader"]["commit"], PAIRED_READER)
+        self.assertEqual(binding["reader"]["version"], PAIRED_VERSION)
+        for fragment in (PAIRED_READER, PAIRED_VERSION):
+            self.assertIn(fragment, pointer)
