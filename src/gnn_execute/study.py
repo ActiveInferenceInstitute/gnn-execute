@@ -451,6 +451,9 @@ def main(argv):
         ValueError,
         ArithmeticError,
         IndexError,
+        SyntaxError,
+        RuntimeError,
+        RecursionError,
     ) as exc:
         print("study refused:", exc, file=sys.stderr)
         return 2

@@ -314,3 +314,29 @@ def score(bit, arm, parameters):
         for stage in ("plan", "run", "verify", "quick"):
             self.invoke(stage, success=False)
         self.assertEqual(self.receipt.read_bytes(), previous)
+
+    def test_refuses_malformed_and_failing_operators(self):
+        self.invoke("run")
+        previous = self.receipt.read_bytes()
+        self.bind_operator("def broken(:\n")
+        for stage in ("run", "quick", "verify"):
+            with self.subTest(stage=stage, operator="syntax"):
+                error = self.invoke(stage, success=False)
+                self.assertIn("study refused:", error)
+                self.assertIn("syntax", error.lower())
+        self.assertEqual(self.receipt.read_bytes(), previous)
+        self.bind_operator('raise RuntimeError("operator failure")\n')
+        for stage in ("run", "quick", "verify"):
+            with self.subTest(stage=stage, operator="runtime"):
+                error = self.invoke(stage, success=False)
+                self.assertIn("operator failure", error)
+        self.assertEqual(self.receipt.read_bytes(), previous)
+
+    def test_refuses_recursively_nested_receipt_json(self):
+        self.invoke("run")
+        candidate = self.receipt.with_name("deep.json")
+        data = b"[" * 5000 + b"]" * 5000
+        candidate.write_bytes(data)
+        error = self.invoke("quick", "--receipt", str(candidate), success=False)
+        self.assertIn("study refused:", error)
+        self.assertEqual(candidate.read_bytes(), data)

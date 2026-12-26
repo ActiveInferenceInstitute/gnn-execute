@@ -20,9 +20,16 @@ and records its diagnostic in `detail`. A worker uses 69 to signal an
 unavailable dependency. Other nonzero worker codes indicate failure. If the
 executable itself is missing, the receipt has no worker exit code.
 
-Receipts use `gnn-execution-receipt/v1`. Successful runs identify the worker byte digest, source, record, selector, operation, reference, observed posterior, maximum absolute error, tolerance and observed runtime versions. The output digest binds the runtime object and returned posterior using sorted compact JSON encoded as UTF-8. Julia receipts also record available project and manifest hashes. Catalog-bound receipts carry the catalog file digest, model ID and core revision. The receipt path is replaced atomically. The same JSON is emitted to standard output.
+Receipts use `gnn-execution-receipt/v1`. Successful runs identify the worker byte digest, source, record, selector, operation, reference, observed posterior, maximum absolute error, tolerance and observed runtime versions. The output digest binds the runtime object and returned posterior using sorted compact JSON encoded as UTF-8. Julia receipts require both `Project.toml` and `Manifest.toml`, record both hashes, and bind the contents of any `path` dependencies declared by the manifest. In `path_dependencies`, a name with one path dependency maps directly to its digest, as in earlier receipts. When multiple path dependencies share a name, it maps to an object keyed by their distinct UUIDs, each with its own digest. Catalog-bound receipts carry the catalog file digest, model ID and core revision.
 
-`verify` recomputes admission, input and worker identity, output digest and numerical agreement. It checks a saved receipt offline. A party who controls a receipt can recompute its digests. Execution authenticity requires retaining the trusted run log or independently rerunning the worker.
+The receipt path is replaced atomically and must not alias the model, source,
+catalog, Julia project files or selected worker. For RxInfer `plan` and `run`,
+`--receipt` must also be outside the declared path dependency trees, including
+files and directories reached through symlinks. A conflicting output path is
+refused with exit code 2 before writing. The same JSON is emitted to standard
+output.
+
+`verify` recomputes admission, input and worker identity, output digest and numerical agreement. It checks a saved receipt offline. Planned fields and `max_abs_error` use strict JSON type and numeric comparison, so booleans, integer forms of floating-point fields and signed zeros do not match equivalent Python values. A party who controls a receipt can recompute its digests. Execution authenticity requires retaining the trusted run log or independently rerunning the worker.
 
 The saved selector must have the same integer indices as the CLI request.
 For a single reading, `observation` is an integer. Controlled receipts carry
