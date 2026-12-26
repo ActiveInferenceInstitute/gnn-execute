@@ -16,6 +16,12 @@ archived v1 receipts retain the earlier catalog revision
 `ea5132424026d2d3659acff06abbc2eba990fb67`; these evidence files are preserved
 as recorded and are not rewritten or re-signed.
 
+The paired sensor example under `examples/paired/studies/sensor/` is deliberately
+bound to the calendar-versioned reader commit
+`65363ceda82a1ee5e048e307bef96078de625829`, version `2026.12.12`, as recorded
+in both `binding.json` and `model.record.json`. That binding is distinct from the
+pinned v6.0.0 reader; the evidence files are preserved as recorded.
+
 The pinned reader parses the original asymmetric model and checks its declared
 dimensions. Two additional measured records come from the gnn-models catalog,
 whose revision is recorded in each execution receipt. From this repository run

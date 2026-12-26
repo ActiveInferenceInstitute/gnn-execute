@@ -187,6 +187,21 @@ class StudyTests(unittest.TestCase):
                 delta = math.copysign(expected, proposal - baseline)
                 self.assertEqual(stats["delta"].hex(), delta.hex())
 
+    def test_standard_error_rounds_subnormal_quotient(self):
+        self.plan["allocation"].update(
+            development=[0, 3], mechanism=[3, 5], stress=[3, 5]
+        )
+        self.ops.generate = lambda n, p: dict(secret=n % 3)
+        self.ops.decide = lambda y, p, a: a
+        tiny = math.ldexp(1.0, -1071)
+        pairs = ((0, 0), (0, 0), (0, tiny))
+        self.ops.score = lambda s, a, p: dict(
+            score=pairs[s["secret"]][a == "read"], recovery=0
+        )
+        stats = execute(self.plan, self.ops)["phases"]["development"]["summary"]
+        # Exact SE is (8/3)*2**-1074; nearest binary64 is 3*2**-1074.
+        self.assertEqual(stats["se"].hex(), math.ldexp(3.0, -1074).hex())
+
     def test_wide_integer_scores_keep_exact_arm_means_and_paired_gap(self):
         anchor = 10**309
         self.ops.decide = lambda y, p, a: a

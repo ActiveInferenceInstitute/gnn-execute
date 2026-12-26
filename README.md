@@ -1,6 +1,6 @@
 # gnn-execute
 
-**Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308240](https://doi.org/10.5281/zenodo.25308240) · [Preprint DOI 10.5281/zenodo.25644636](https://doi.org/10.5281/zenodo.25644636) · [All versions](https://doi.org/10.5281/zenodo.25308239) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-execute/releases/tag/v2026.12.16)
+**Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308240](https://doi.org/10.5281/zenodo.25308240) · [Preprint DOI 10.5281/zenodo.25662378](https://doi.org/10.5281/zenodo.25662378) · [All versions](https://doi.org/10.5281/zenodo.25308239) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-execute/releases/tag/v2026.12.16)
 
 Run a categorical observation update or a controlled filter on a source-bound Generalized Notation Notation model using native PyMDP or RxInfer. The runner checks the resulting posterior against a finite Bayes calculation and writes an evidence receipt. Scientific packages run in separate processes.
 
