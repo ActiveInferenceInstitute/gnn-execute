@@ -445,8 +445,10 @@ def main(argv):
         )
     except (
         AttributeError,
+        ImportError,
         OSError,
         KeyError,
+        StopIteration,
         TypeError,
         ValueError,
         ArithmeticError,

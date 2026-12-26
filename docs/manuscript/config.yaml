@@ -31,6 +31,8 @@ evidence:
   - src/gnn_execute/backends/pymdp_controlled.py
   - src/gnn_execute/backends/rxinfer_controlled.jl
   - scripts/illustrate.py
+  - scripts/plot_qualification.py
+  - docs/manuscript/figures/posterior-agreement.png
 front_matter:
   - image: figures/cover.svg
     alt: Probability of state zero diverges under the two controls after a common first posterior of two thirds.

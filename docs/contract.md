@@ -6,6 +6,8 @@ The decoder rejects repeated keys at any depth, nonfinite numeric literals and f
 
 The admitted `gnn-model-record/v1` must report compliance, clean extraction, discrete state, one state factor and one observation modality. A has shape outcomes × states and each column sums to one. D has one entry per state and sums to one. Both parameters must be explicit. Values are finite probabilities. The absolute normalization tolerance is 10⁻⁹. An observation with zero prior predictive mass is refused.
 
+Categorical admission in `model.py::admit` checks only the record fields needed for that update: `schema`, `source.sha256`, top-level `compliant` and `extraction_errors`, `extraction.model_kind`, the dimensions and factor counts, explicit `matrix_provenance` entries for A and D (`derived` must be false), the numeric A and D tensors and the selected observation's predictive mass. It does not inspect unrelated record blocks such as `parse`, `model`, equations, metadata or the recorded reader identity. Catalog binding adds only the catalog entry's model identifier and core revision. For controlled filtering, `controlled_reference_identity` additionally requires the reference's `model_id` and `reader_revision` to match `record["gnn"]` and its D, A and B tensors to match the record extraction exactly. Paired study admission is separate: `study.py::inspect_plan` binds all study inputs, requires `record["source"]["sha256"]` to equal `sha256:` plus the bound model digest, requires `record["gnn"]` to equal the binding's reader, and checks `read_graph`'s schema, top-level compliance, `parse.success` and `model` graph requirements; `study.py::admit` then checks the operator `SPEC`. The study path does not call `model.py::admit` or evaluate A/D/B tensors.
+
 | Receipt status | Exit code | Interpretation |
 | --- | --- | --- |
 | planned | 0 | The model passed admission. The native worker has yet to run. |
@@ -20,7 +22,9 @@ and records its diagnostic in `detail`. A worker uses 69 to signal an
 unavailable dependency. Other nonzero worker codes indicate failure. If the
 executable itself is missing, the receipt has no worker exit code.
 
-Receipts use `gnn-execution-receipt/v1`. Successful runs identify the worker byte digest, source, record, selector, operation, reference, observed posterior, maximum absolute error, tolerance and observed runtime versions. The output digest binds the runtime object and returned posterior using sorted compact JSON encoded as UTF-8. Julia receipts require both `Project.toml` and `Manifest.toml`, record both hashes, and bind the contents of any `path` dependencies declared by the manifest. In `path_dependencies`, a name with one path dependency maps directly to its digest, as in earlier receipts. When multiple path dependencies share a name, it maps to an object keyed by their distinct UUIDs, each with its own digest. Catalog-bound receipts carry the catalog file digest, model ID and core revision.
+Single-observation receipts use `gnn-execution-receipt/v1`; controlled filtering uses `gnn-execution-receipt/v2` (see [Controlled filter](#controlled-filter) below). Successful runs identify the worker byte digest, source, record, selector, operation, reference, observed posterior, maximum absolute error, tolerance and observed runtime versions. The output digest binds the runtime object and returned posterior using sorted compact JSON encoded as UTF-8. Julia receipts require both `Project.toml` and `Manifest.toml`, record both hashes, and bind the contents of any `path` dependencies declared by the manifest. In `path_dependencies`, a name with one path dependency maps directly to its digest, as in earlier receipts. When multiple path dependencies share a name, it maps to an object keyed by their distinct UUIDs, each with its own digest. Catalog-bound receipts carry the catalog file digest, model ID and core revision.
+
+Digests in records, catalogs, controlled references and categorical receipts use the `sha256:` prefix followed by 64 lowercase hexadecimal digits, including `worker_sha256`, `source_sha256`, `record_sha256`, `catalog_sha256`, `output_sha256`, `project_sha256`, `manifest_sha256`, `path_dependencies` values and the `--record-sha256` argument. Reader and catalog revisions (`core_revision`, `reader_revision` and `record["gnn"]["commit"]`) are bare 40-character lowercase hexadecimal Git commit IDs, not digests. Paired-study bindings and receipts use bare 64-character lowercase hexadecimal SHA-256 values instead; see [digest conventions](study.md#digest-conventions).
 
 The receipt path is replaced atomically and must not alias the model, source,
 catalog, Julia project files or selected worker. For RxInfer `plan` and `run`,
@@ -62,7 +66,8 @@ worker, label and analytical agreement against the supplied files and flags.
 
 For controlled filtering, give the catalog option a
 gnn-controlled-reference/v1 asset exported by gnn-models. It binds the source,
-reader and record, the selected readings and action, and their expected
+reader and record, the declared D, A and B tensors (which must match the record
+extraction exactly), the selected readings and action, and their expected
 rational posteriors. The receipt includes the exact reference-file hash. For
 the single-observation operation the same option selects a
 gnn-model-catalog/v1 manifest.

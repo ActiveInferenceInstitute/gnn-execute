@@ -167,6 +167,32 @@ class ControlledTests(unittest.TestCase):
             self.assertIsNone(problem)
             self.assertIn("independent filter", refused["detail"])
 
+    def test_reference_tensors_must_match_record_extraction(self):
+        original = loads(REFERENCE.read_bytes())
+        mutations = (
+            ("D", lambda value: value.reverse()),
+            ("A", lambda value: value[0].__setitem__(0, "1/2")),
+            ("B", lambda value: value[1][0].__setitem__(1, "1/5")),
+            ("A", lambda value: value.pop()),
+            ("B", lambda value: value[0][0].pop()),
+        )
+        for name, mutate in mutations:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                candidate = copy.deepcopy(original)
+                mutate(candidate[name])
+                path = Path(directory) / "reference.json"
+                path.write_text(json.dumps(candidate))
+                refused, problem = plan(
+                    RECORD, SOURCE, "pymdp", None,
+                    catalog=path, observations=[0, 2], actions=[0],
+                )
+                self.assertEqual(refused["status"], "refused")
+                self.assertIsNone(problem)
+                self.assertIn(
+                    f"controlled reference {name} differs from the record extraction",
+                    refused["detail"],
+                )
+
     def qualify(self, backend, executable, project=None):
         for action, expected in enumerate(EXPECTED):
             with self.subTest(action=action):

@@ -340,3 +340,20 @@ def score(bit, arm, parameters):
         error = self.invoke("quick", "--receipt", str(candidate), success=False)
         self.assertIn("study refused:", error)
         self.assertEqual(candidate.read_bytes(), data)
+
+    def test_refuses_operator_import_and_stop_iteration(self):
+        self.invoke("run")
+        previous = self.receipt.read_bytes()
+        self.bind_operator("import gnn_execute_missing_dependency\n")
+        for stage in ("run", "quick", "verify"):
+            with self.subTest(stage=stage, operator="import"):
+                error = self.invoke(stage, success=False)
+                self.assertIn("study refused:", error)
+                self.assertIn("gnn_execute_missing_dependency", error)
+        self.assertEqual(self.receipt.read_bytes(), previous)
+        self.bind_operator("next(iter(()))\n")
+        for stage in ("run", "quick", "verify"):
+            with self.subTest(stage=stage, operator="stop-iteration"):
+                error = self.invoke(stage, success=False)
+                self.assertIn("study refused:", error)
+        self.assertEqual(self.receipt.read_bytes(), previous)

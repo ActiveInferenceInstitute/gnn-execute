@@ -140,6 +140,25 @@ def _json_equal(actual: Any, expected: Any) -> bool:
     return type(actual) is type(expected) and actual == expected
 
 
+def _rational_tensor(value: Any, name: str, *, strings: bool) -> Any:
+    """Convert a nested tensor to exact rationals, rejecting malformed leaves."""
+    if isinstance(value, list):
+        return [_rational_tensor(item, name, strings=strings) for item in value]
+    if strings:
+        if not isinstance(value, str):
+            raise Refused(f"controlled reference {name} requires rational strings")
+        source = value
+    else:
+        if type(value) is int or (type(value) is float and math.isfinite(value)):
+            source = str(value)
+        else:
+            raise Refused(f"record extraction {name} requires finite numeric values")
+    try:
+        return Fraction(source)
+    except (ValueError, ZeroDivisionError, OverflowError) as exc:
+        raise Refused(f"{name} has an invalid rational value") from exc
+
+
 def controlled_reference_identity(path: Path, receipt: dict, record: dict) -> dict:
     raw = path.read_bytes()
     reference = loads(raw)
@@ -161,6 +180,16 @@ def controlled_reference_identity(path: Path, receipt: dict, record: dict) -> di
     axes = record["extraction"]["matrix_provenance"]["B"]["declared_order"]
     if reference.get("transition_axes") != axes:
         raise Refused("controlled reference transition axes differ from the record")
+    extraction = record.get("extraction")
+    if not isinstance(extraction, dict):
+        raise Refused("controlled reference requires a model extraction")
+    for name, key in (("D", "D_vector"), ("A", "A_matrix"), ("B", "B_matrix")):
+        if _rational_tensor(
+            reference.get(name), name, strings=True
+        ) != _rational_tensor(extraction.get(key), key, strings=False):
+            raise Refused(
+                f"controlled reference {name} differs from the record extraction"
+            )
     cases = reference.get("cases")
     if not isinstance(cases, list):
         raise Refused("controlled reference requires cases")
