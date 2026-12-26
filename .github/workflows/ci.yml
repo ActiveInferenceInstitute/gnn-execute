@@ -30,6 +30,8 @@ jobs:
           version: "0.13.12"
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+      - name: Install the interpreter before offline verification
+        run: uv python install '${{ matrix.python-version }}'
       - name: Locked dependency set
         run: uv lock --check --offline
       - name: Verify the documented checkout quickstart
@@ -42,7 +44,9 @@ jobs:
       # hosted CI does not install those scientific runtimes and records the
       # expected skips.
       - name: Executor test suite
-        run: PYTHON="$(uv python find '${{ matrix.python-version }}')" ./run.sh
+        run: |
+          python_bin="$(uv python find '${{ matrix.python-version }}')"
+          PYTHON="$python_bin" ./run.sh
       - name: Generated receipt drift
         run: |
           git diff --exit-code
