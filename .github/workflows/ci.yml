@@ -29,11 +29,35 @@ jobs:
         with:
           version: "0.13.12"
           python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - name: Install the interpreter before offline verification
+        run: uv python install '${{ matrix.python-version }}'
       - name: Locked dependency set
-        run: uv lock --check
+        run: uv lock --check --offline
+      - name: Verify the documented checkout quickstart
+        run: |
+          uv run --locked --python '${{ matrix.python-version }}' gnn-execute plan \
+            examples/asymmetric_observation.record.json \
+            --source examples/asymmetric_observation.gnn.md \
+            --backend pymdp --observation 0 > /dev/null
+      # Native worker probes skip unless PYMDP_PYTHON/RXINFER_JULIA are set;
+      # hosted CI does not install those scientific runtimes and records the
+      # expected skips.
       - name: Executor test suite
-        run: PYTHON="$(uv python find '${{ matrix.python-version }}')" ./run.sh
+        run: |
+          python_bin="$(uv python find '${{ matrix.python-version }}')"
+          PYTHON="$python_bin" ./run.sh
       - name: Generated receipt drift
         run: |
           git diff --exit-code
           test -z "$(git status --porcelain)" || { git status --short; exit 1; }
+      - name: Build wheel and sdist
+        run: uv build
+      - name: Install the built wheel and smoke-test the entry point
+        run: |
+          uv venv --python '${{ matrix.python-version }}' .venv-smoke
+          uv pip install --python .venv-smoke/bin/python --no-deps dist/*.whl
+          .venv-smoke/bin/python -c 'from importlib.resources import files; backends = files("gnn_execute").joinpath("backends"); names = ("pymdp_worker.py", "pymdp_controlled.py", "rxinfer.jl", "rxinfer_controlled.jl", "Manifest.toml", "Project.toml", "pymdp-linux-cp314-x86_64.requirements.txt"); assert all(backends.joinpath(name).is_file() for name in names)'
+          .venv-smoke/bin/gnn-execute plan examples/asymmetric_observation.record.json \
+            --source examples/asymmetric_observation.gnn.md --backend pymdp --observation 0 \
+            | .venv-smoke/bin/python -c 'import json, sys; receipt = json.load(sys.stdin); assert receipt["status"] == "planned", receipt; print("installed entry point planned smoke passed")'

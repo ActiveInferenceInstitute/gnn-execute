@@ -9,10 +9,59 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .execution import WORKERS, plan, run, verify
+from .execution import (
+    BACKENDS,
+    CONTROLLED_WORKERS,
+    WORKERS,
+    julia_dependency_contains,
+    plan,
+    run,
+    verify,
+)
 from .jsonio import loads
 
 CODES = {"planned": 0, "passed": 0, "refused": 2, "unavailable": 3, "failed": 4}
+
+
+def _aliases(dest: Path, protected: list[Path]) -> bool:
+    resolved = dest.resolve()
+    for source in protected:
+        if resolved == source.resolve():
+            return True
+        try:
+            if dest.exists() and source.exists() and dest.samefile(source):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _protected_inputs(args: argparse.Namespace) -> list[Path]:
+    protected = [args.record, args.source]
+    if args.catalog is not None:
+        protected.append(args.catalog)
+    project = args.julia_project
+    if project is None and args.backend == "rxinfer":
+        project = BACKENDS
+    if project is not None:
+        protected.extend((project / "Project.toml", project / "Manifest.toml"))
+    workers = CONTROLLED_WORKERS if args.observations is not None else WORKERS
+    protected.append(workers[args.backend])
+    return protected
+
+
+def _check_receipt_path(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
+    if _aliases(args.receipt, _protected_inputs(args)):
+        parser.error(
+            "choose a receipt path distinct from the model, source, catalog, "
+            "Julia project and worker inputs"
+        )
+    if (
+        args.command != "verify"
+        and args.backend == "rxinfer"
+        and julia_dependency_contains(args.julia_project or BACKENDS, args.receipt)
+    ):
+        parser.error("choose a receipt path outside Julia path dependencies")
 
 
 def write_receipt(target: Path, data: str) -> None:
@@ -91,9 +140,8 @@ def main(argv: list[str] | None = None) -> int:
         r"sha256:[0-9a-f]{64}", args.record_sha256
     ):
         parser.error("--record-sha256 requires sha256:<64 lowercase hex digits>")
-    inputs = [args.record, args.source] + ([args.catalog] if args.catalog else [])
-    if args.receipt and args.receipt.resolve() in {path.resolve() for path in inputs}:
-        parser.error("choose a receipt path distinct from the model source and record")
+    if args.receipt:
+        _check_receipt_path(args, parser)
     receipt, problem = plan(
         args.record,
         args.source,
@@ -116,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "run" and problem is not None:
         receipt = run(receipt, problem, args.runtime, args.julia_project, args.timeout)
+        if args.receipt:
+            _check_receipt_path(args, parser)
     encoded = json.dumps(receipt, indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.receipt:
         try:
