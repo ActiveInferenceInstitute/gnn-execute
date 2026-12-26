@@ -2,7 +2,10 @@
 
 The repository's native runtime guide describes Linux provisioning. Install the runner and check out the sibling gnn-models catalog. Pass the data directory containing the unchanged catalog, source models and extracted records to the replication script. Each invocation runs two supported cases, verifies their receipts offline and requires an explicit refusal for the two-factor case.
 
+Run these commands from the checkout root with `gnn-execute` importable by the chosen interpreter: set `PYTHONPATH=src` in a clean checkout (the block exports the absolute `$PWD/src`), or run the script with the Python from a `uv tool install` environment. The script launches `sys.executable -m gnn_execute` for each case, so the child uses the same interpreter.
+
 ```sh
+export PYTHONPATH="$PWD/src"
 data=../gnn-models/src/gnn_models/data
 python examples/qualify.py "$data" --backend pymdp \
   --runtime /path/to/pymdp/python --out results

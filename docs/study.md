@@ -28,6 +28,10 @@ Keep earlier receipts with the runner that produced them. The plan binds the run
 
 For a stochastic study the standard error assumes independent sampled pairs within a scenario. The two evaluation scenarios share seed labels. Their estimates may be correlated. Shared labels alone do not guarantee that generators consume random draws identically.
 
+## Digest conventions
+
+Paired-study SHA-256 values are bare 64-character lowercase hexadecimal strings: the `files` map in `binding.json`, the plan's `engine` digest, `plan_sha256`, each phase `sha256`, each row's `inputs` and arm `action`, and the `sha256` printed by the CLI. The record's `source.sha256` keeps the categorical `sha256:` prefix; study admission compares it with `sha256:` plus the bound `files.model` digest. Reader commits are bare 40-character lowercase hexadecimal Git commit IDs. Categorical receipts, catalogs and controlled references use prefixed `sha256:` digests; see the [execution contract](contract.md).
+
 ## Supply a new study
 
 The study key starts with a lower-case letter and may also contain digits, hyphens and underscores. For a key named `sensor`, provide these regular files under the selected root.
