@@ -10,3 +10,14 @@ authors:
 license: Apache-2.0
 repository-code: "https://github.com/ActiveInferenceInstitute/gnn-execute"
 abstract: "A model admission and native execution interface for categorical observations and controlled filtering from Generalized Notation Notation model records."
+references:
+  - type: unpublished
+    title: "Verifying native categorical inference across Generalized Notation Notation model boundaries"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+        affiliation: Active Inference Institute
+    year: 2026
+    doi: "10.5281/zenodo.25644636"
+    notes: Preprint that describes this software.

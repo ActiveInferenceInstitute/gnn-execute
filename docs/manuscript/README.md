@@ -1,5 +1,7 @@
 # Methods manuscript
 
+**Preprint** · [DOI 10.5281/zenodo.25644636](https://doi.org/10.5281/zenodo.25644636)
+
 The numbered Markdown chapters give the scientific question, formal update, backend implementation, empirical results and limitations. The experimental inputs come from a pinned core revision through the gnn-models catalog. Receipts for each measurement are stored in the repository's [evidence directory](../../evidence/). The [native runtime guide](../runtimes.md) describes per-engine provisioning.
 
 [Read the five visual pages](../graphical-abstracts.md) · [Configuration](config.yaml) · [References](references.bib)
