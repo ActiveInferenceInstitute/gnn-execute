@@ -161,8 +161,8 @@ class StudyTests(unittest.TestCase):
         ):
             with self.subTest(common=common, adjustment=adjustment):
                 pairs = ((0, common),) * 3 + ((-adjustment, 4),)
-                self.ops.score = lambda s, a, p: dict(
-                    score=pairs[s["secret"]][a == "read"], recovery=0
+                self.ops.score = lambda s, a, p, _pairs=pairs: dict(
+                    score=_pairs[s["secret"]][a == "read"], recovery=0
                 )
                 stats = execute(self.plan, self.ops)["phases"]["mechanism"]["summary"]
                 self.assertEqual(stats["se"], expected)
@@ -178,8 +178,8 @@ class StudyTests(unittest.TestCase):
             (tiny - minimum, minimum, minimum),
         ):
             with self.subTest(baseline=baseline, proposal=proposal):
-                self.ops.score = lambda s, a, p: dict(
-                    score=(proposal if a == "read" else baseline) if s["secret"] else 0,
+                self.ops.score = lambda s, a, p, _lo=baseline, _hi=proposal: dict(
+                    score=(_hi if a == "read" else _lo) if s["secret"] else 0,
                     recovery=0,
                 )
                 stats = execute(self.plan, self.ops)["phases"]["development"]["summary"]
@@ -260,7 +260,7 @@ class StudyTests(unittest.TestCase):
             ("arm mean", lambda s, a: anchor + (s["secret"] if a == "read" else 0)),
         ):
             with self.subTest(case=case):
-                self.ops.score = lambda s, a, p: dict(score=score(s, a), recovery=0)
+                self.ops.score = lambda s, a, p, _score=score: dict(score=_score(s, a), recovery=0)
                 with self.assertRaises(OverflowError):
                     execute(self.plan, self.ops)
 

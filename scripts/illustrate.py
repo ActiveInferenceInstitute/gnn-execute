@@ -15,8 +15,10 @@ from research_graphics import (
     MUTED,
     RUST,
     WHITE,
-    Plate as SourcePlate,
     publish,
+)
+from research_graphics import (
+    Plate as SourcePlate,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
