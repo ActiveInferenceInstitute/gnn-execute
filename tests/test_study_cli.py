@@ -54,7 +54,7 @@ class StudyCLI(unittest.TestCase):
         for stage in ("quick", "verify"):
             self.assertEqual(self.invoke(stage)["sha256"], run["sha256"])
         for key, expected in zip(
-            ("development", "mechanism", "stress"), (-0.5, 0.5, 1.5)
+            ("development", "mechanism", "stress"), (-0.5, 0.5, 1.5), strict=True
         ):
             self.assertEqual(receipt["phases"][key]["summary"]["delta"], expected)
 

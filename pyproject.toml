@@ -25,3 +25,7 @@ packages = ["src/gnn_execute"]
 
 [tool.hatch.build.targets.sdist]
 include = ["/.github", "/.python-version", "/.aii", "/skills", "/src", "/scripts", "/tests", "/examples", "/docs", "/evidence", "/AGENTS.md", "/CITATION.cff", "/LICENSE", "/NOTICE", "/README.md", "/run.sh", "/pyproject.toml", "/uv.lock"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100

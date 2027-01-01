@@ -16,7 +16,9 @@ def _result(mid, proc):
         return json.loads(proc.stdout)
     except json.JSONDecodeError as error:
         detail = proc.stderr.strip() or proc.stdout.strip()
-        raise SystemExit(f"{mid} produced invalid JSON (exit {proc.returncode}): {error}: {detail}")
+        raise SystemExit(
+            f"{mid} produced invalid JSON (exit {proc.returncode}): {error}: {detail}"
+        ) from error
 
 
 def main():
