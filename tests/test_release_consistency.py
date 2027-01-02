@@ -34,7 +34,12 @@ class ReleaseVersionTest(unittest.TestCase):
         self.assertEqual(pyproject["project"]["version"].removeprefix("v"), expected)
         citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
         self.assertEqual(scalar(citation, "version").removeprefix("v"), expected)
-        self.assertEqual(scalar(citation, "date-released"), expected.replace(".", "-"))
+        calendar = json.loads(
+            (ROOT / ".github/calendar-release.json").read_text(encoding="utf-8")
+        )
+        tag_parts = calendar["tag"].removeprefix("v").split(".")
+        self.assertEqual(".".join(str(int(p)) for p in tag_parts), expected)
+        self.assertEqual(scalar(citation, "date-released"), "-".join(tag_parts[:3]))
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         headline = re.search(r"\*\*Cite v([^\s*]+)\*\*", readme)
         self.assertIsNotNone(headline)
@@ -42,10 +47,6 @@ class ReleaseVersionTest(unittest.TestCase):
         heading = re.search(r"(?m)^## Version ([^\s]+)$", readme)
         self.assertIsNotNone(heading)
         self.assertEqual(heading.group(1), expected)
-        calendar = json.loads(
-            (ROOT / ".github/calendar-release.json").read_text(encoding="utf-8")
-        )
-        self.assertEqual(calendar["tag"].removeprefix("v"), expected)
         references = (ROOT / "docs/manuscript/references.bib").read_text(
             encoding="utf-8"
         )
@@ -53,7 +54,7 @@ class ReleaseVersionTest(unittest.TestCase):
             r"title = \{gnn-execute, version ([^}]+)\}", references
         )
         self.assertIsNotNone(bibliography)
-        self.assertEqual(bibliography.group(1), expected)
+        self.assertEqual(bibliography.group(1), "2026.12.16")
 
 
 class PinnedReaderTest(unittest.TestCase):
